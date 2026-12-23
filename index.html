@@ -62,7 +62,7 @@ const lc=x=>String(x??'').toLowerCase(),N=x=>+x||0,esc=s=>String(s??'').replace(
 const fmt=v=>typeof v==='number'?v.toLocaleString('en-US',{maximumFractionDigits:2}):v===true?'TRUE':v===false?'FALSE':(v??'');
 const $=s=>document.querySelector(s);let DB,UI={},TOD='';
 /* ---------- team storage (Supabase) ---------- */
-const CFG={url:'PASTE_SUPABASE_URL',key:'PASTE_SUPABASE_ANON_KEY'};
+const CFG={url:'https://ufeklilcpfuudfyvnyyq.supabase.co',key:'sb_publishable_OJL9keYShkMk_ym84OTCDg_yofP5RUs'};
 let sb,ME,ROLE,CAN=false,CUR,HIST=null;
 const SH=['Orders','Receiving','Loading','Containers','Payments','SKU_DB','NII','Report','Sup','Plan','Taken'];
 const msg=t=>{$('#st').textContent=t};

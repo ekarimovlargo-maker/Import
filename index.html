@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Supply Chain Ledger</title>
+<meta name="claude:search" content="Free supply chain and import tracking app for tyre trading: orders, receiving, loading, containers, payments, supplier balances, backorders, SKU database and dashboard. Rebuilt from an Excel workbook; works like a spreadsheet ERP or logistics tracker, with Excel import and export.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--sf:#ffffff;--ink:#000000;--mu:#4a4a4a;--ln:#d4d4d4;--ac:#c2410c;--ac2:#0f5c4d;--cc:#f1f1f1;--bad:#b42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 18px 8px}
+h1{margin:0;font-size:20px;letter-spacing:.02em;text-transform:uppercase}h1 small{display:block;font:400 12px 'IBM Plex Mono',monospace;color:var(--mu);text-transform:none;letter-spacing:0}
+nav{display:flex;gap:2px;overflow-x:auto;padding:0 18px;border-bottom:2px solid var(--ink)}
+nav a{padding:8px 12px;color:var(--mu);text-decoration:none;white-space:nowrap;border:1px solid transparent;border-bottom:0;font-weight:600}
+nav a.on{background:var(--sf);color:var(--ink);border-color:var(--ink);margin-bottom:-2px;border-top:3px solid var(--ac)}
+main{padding:16px 18px 60px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--sf);border:1px solid var(--ink);padding:5px 11px;cursor:pointer;border-radius:2px}button:hover{background:var(--ac);color:#fff;border-color:var(--ac)}
+.pri{background:var(--ink);color:var(--bg)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.k{background:var(--sf);border:1px solid var(--ln);border-left:4px solid var(--ac);padding:10px 12px}.k b{display:block;font:500 24px 'IBM Plex Mono',monospace}.k span{color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;margin:20px 0 8px;border-bottom:1px solid var(--ln);padding-bottom:4px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px}.bar input[type=search]{min-width:220px}
+.w{overflow:auto;border:1px solid var(--ln);background:var(--sf);max-height:72vh}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--ln);border-right:1px solid var(--ln);padding:0 6px;white-space:nowrap;height:28px}
+th{position:sticky;top:0;background:var(--ink);color:var(--bg);text-align:left;font-weight:600;cursor:pointer;z-index:1;padding:5px 8px}
+td.c{background:var(--cc);font-family:'IBM Plex Mono',monospace;font-size:12px}td.n{text-align:right}
+td input{width:100%;min-width:90px;border:0;background:transparent;padding:4px 2px;outline:0}td input:focus{background:color-mix(in srgb,var(--ac) 14%,transparent);outline:1px solid var(--ac)}
+td input[inputmode]{text-align:right;min-width:70px}.neg{color:var(--bad)}
+.chip{padding:1px 7px;border-radius:9px;font-size:11px;font-weight:600;background:var(--ln)}.k-finished,.k-in-kokand,.k-yes,.k-paid,.k-received{background:var(--ac2);color:var(--bg)}.k-unfinished,.k-enroute,.k-in-custom,.k-not-paid{background:var(--ac);color:#fff}.k-received-more{background:var(--bad);color:#fff}
+.g2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}@media(max-width:900px){.g2{grid-template-columns:1fr}}
+.f{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.f label{display:block;color:var(--mu);font-size:12px}.f input,.f textarea,select{width:100%;border:1px solid var(--ln);background:var(--sf);padding:5px}
+.bar select{width:auto;min-width:200px}.note{color:var(--mu);font-size:12px}#st{font:12px 'IBM Plex Mono',monospace;color:var(--mu)}
+
+body{-webkit-font-smoothing:antialiased}header{padding:18px 24px 10px}nav{position:sticky;top:0;z-index:5;background:var(--bg);border:0;gap:6px;padding:6px 24px 10px;box-shadow:0 1px 0 var(--ln)}
+nav a{border:1px solid var(--ln);border-radius:999px;padding:5px 14px;background:var(--sf);margin:0;transition:.15s}nav a:hover{border-color:var(--ink)}nav a.on{background:var(--ink);color:var(--bg);border-color:var(--ink);border-top:1px solid var(--ink);margin:0}
+main{padding:12px 24px 60px;animation:fi .25s}@keyframes fi{from{opacity:0;transform:translateY(5px)}}
+.k,.w,#md>div{border-radius:12px}.k{display:block;color:inherit;text-decoration:none;border-left:1px solid var(--ln);border-top:3px solid var(--ac);box-shadow:0 1px 3px #0001;transition:.15s}a.k:hover{transform:translateY(-2px);box-shadow:0 6px 14px #0002}.k b.s{font-size:15px;line-height:1.5}.k em{display:block;font-style:normal;color:var(--mu);font-size:12px;margin-top:2px}
+button,select,input,textarea{border-radius:8px}button{transition:.15s}h2{border:0;margin:22px 0 8px}
+.clk{cursor:pointer}.clk:hover td{background:var(--cc)}.pb{background:var(--ln);border-radius:9px;height:9px;min-width:90px;overflow:hidden}.pb i{display:block;height:100%;background:var(--ac2);border-radius:9px;transition:width .4s}
+.pl{display:grid;grid-template-columns:150px 1fr 90px;gap:10px;align-items:center;margin:7px 0}.pl b{text-align:right;font:500 13px 'IBM Plex Mono',monospace}
+a.at{display:block;padding:9px 12px;margin:6px 0;background:var(--sf);border:1px solid var(--ln);border-left:4px solid var(--bad);border-radius:8px;color:inherit;text-decoration:none}a.at:hover{border-color:var(--ink)}
+.k-open{background:var(--ac);color:#fff}.k-partly-received{background:#b45309;color:#fff}.k-complete{background:var(--ac2);color:var(--bg)}
+#md{position:fixed;inset:0;background:#0008;display:grid;place-items:start center;padding:4vh 12px;overflow:auto;z-index:50;animation:fi .15s}#md>div{background:var(--bg);border:1px solid var(--ink);padding:18px 20px;width:min(1000px,100%)}
+#ts{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:60}#ts.on{opacity:1;transform:translate(-50%,0)}
+details summary{cursor:pointer}textarea{border:1px solid var(--ln);background:var(--sf);padding:6px}
+.gw{max-height:calc(100vh - 230px);min-height:260px}.gw table{table-layout:fixed;min-width:100%}.gw td,.gw th{height:28px;overflow:hidden;text-overflow:ellipsis}.gw tr{height:28px}td.ovr{outline:2px solid var(--ac);outline-offset:-2px;background:color-mix(in srgb,var(--ac) 12%,var(--cc))}.cnt{font:12px 'IBM Plex Mono',monospace;color:var(--mu)}
+.gw thead th{height:30px}.gw thead tr.fr th{top:30px;background:var(--cc);padding:2px 3px;cursor:default}.fr input,.er input{width:100%;border:1px solid var(--ln);border-radius:5px;padding:2px 5px;font-size:12px;background:var(--sf)}
+td.sel{outline:2px solid var(--ac2);outline-offset:-2px;background:color-mix(in srgb,var(--ac2) 18%,var(--sf))!important}.gw.dragging{user-select:none}
+.hl-yellow td{background:#fde04766}.hl-red td{background:#ef444455}.hl-green td{background:#22c55e44}.hl-yellow td.c,.hl-red td.c,.hl-green td.c{background:inherit}
+
+body.auth{overflow:hidden}body.auth header,body.auth nav,body.auth main{display:none}
+#lg{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;overflow:hidden;background:radial-gradient(1100px 650px at 12% 8%,color-mix(in srgb,var(--ac) 30%,transparent),transparent 62%),radial-gradient(900px 600px at 92% 92%,color-mix(in srgb,var(--ac2) 32%,transparent),transparent 62%),var(--bg)}
+.bgt{position:absolute;inset:-25% -15%;transform:rotate(-9deg);display:flex;flex-direction:column;justify-content:center;gap:1.6vw;pointer-events:none;user-select:none}
+.bgt div{width:max-content;white-space:nowrap;font:800 clamp(34px,6.2vw,88px)/1.05 Fraunces,Georgia,serif;letter-spacing:.02em;color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--ink) 16%,transparent);animation:mq var(--d) linear infinite}.bgt .r1{animation-direction:reverse}
+@keyframes mq{to{transform:translateX(-50%)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes up{from{opacity:0;transform:translateY(18px) scale(.98)}}
+.lc{position:relative;width:min(410px,100%);padding:34px 30px 28px;border-radius:22px;background:color-mix(in srgb,var(--sf) 80%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);box-shadow:0 30px 80px #0003,0 2px 0 #fff3 inset;text-align:center;animation:up .7s cubic-bezier(.2,.8,.2,1)}
+.mw{position:relative;width:62px;height:62px;margin:0 auto}.mw::after{content:'';position:absolute;inset:23px;border-radius:50%;background:var(--ac)}.mk{width:100%;height:100%;border-radius:50%;background:repeating-conic-gradient(var(--ink) 0 8deg,transparent 8deg 16deg);-webkit-mask:radial-gradient(circle,transparent 52%,#000 55%);mask:radial-gradient(circle,transparent 52%,#000 55%);animation:spin 20s linear infinite}
+.lc h1{font:700 28px/1.2 Fraunces,Georgia,serif;text-transform:none;letter-spacing:0;margin:14px 0 0}.sb{color:var(--mu);letter-spacing:.32em;text-transform:uppercase;font-size:11px;margin:6px 0 20px}
+.lc label{display:block;text-align:left;font-size:12px;color:var(--mu);margin:12px 0 4px}.lc input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);transition:.15s}.lc input:focus{outline:2px solid var(--ac);border-color:transparent}
+.pw{position:relative}.pw button{position:absolute;right:5px;top:5px;border:0;background:none;font-size:12px;color:var(--mu);padding:6px 8px}.pw button:hover{background:none;color:var(--ink)}
+.wide{width:100%;margin-top:10px;padding:11px;border-radius:10px;font-weight:600}.ghost{background:transparent}.lm{min-height:20px;margin:12px 0 0;font-size:13px;color:var(--mu)}.lm.err{color:var(--bad)}.lm.ok{color:var(--ac2)}
+.cr{position:absolute;bottom:18px;left:0;right:0;text-align:center;font:12px 'IBM Plex Mono',monospace;color:var(--mu);letter-spacing:.16em;text-transform:uppercase}
+@media(prefers-reduced-motion:reduce){.bgt div,.mk,.lc{animation:none}}
+.gw thead tr.er th{top:60px;background:color-mix(in srgb,var(--ac2) 16%,var(--sf));padding:2px 3px;cursor:default}.er button{padding:2px 8px}.gw thead th.ec{background:var(--cc)}
+.gw tr.sp td{height:0;padding:0;border:0}
+
+/* light theme only: black text on white */
+:root{color-scheme:light}html,body{background:#fff;color:#000}
+input,select,textarea,option,button{color:#000}input,select,textarea,option{background:#fff}
+td input{background:transparent}input:disabled{color:#000;-webkit-text-fill-color:#000;opacity:1}
+input[list]::-webkit-calendar-picker-indicator{display:block;opacity:.7!important;cursor:pointer}
+th{background:#e9e9e9;color:#000;border-bottom:2px solid #000}.pri{background:#000;color:#fff}.pri:hover{background:var(--ac);color:#fff}
+nav a.on{background:#000;color:#fff}.gw thead tr.fr th{background:#f6f6f6}.gw thead tr.er th{background:#eaf4f1}
+.gw thead th{z-index:3}.rz{position:absolute;right:0;top:0;bottom:0;width:7px;cursor:col-resize;touch-action:none}
+.fsum{display:flex;flex-wrap:wrap;gap:4px 18px;padding:7px 12px;margin-bottom:8px;border:1px solid var(--ac);border-radius:8px;font-size:12px}.fsum[hidden]{display:none}
+td textarea{white-space:pre-wrap;width:100%;border:0;background:transparent;resize:vertical;min-height:44px;font:inherit}td select{border:0;background:transparent;padding:2px}
+:root[data-th=midnight]{--bg:#0f1629;--sf:#17213a;--ink:#e8eefc;--mu:#9fb0d0;--ln:#31405f;--ac:#7c5cff;--ac2:#14807a;--cc:#1f2b49;--hd:#24335a;color-scheme:dark}
+:root[data-th=ocean]{--bg:#eaf6fa;--sf:#fff;--ink:#08324a;--mu:#436b80;--ln:#b9dbe7;--ac:#0077b6;--ac2:#00796b;--cc:#dff0f6;--hd:#bfe3f0}
+:root[data-th=sunset]{--bg:#fff3ee;--sf:#fffdfb;--ink:#3b1633;--mu:#805571;--ln:#f0cfc4;--ac:#d6336c;--ac2:#7048a8;--cc:#fde6dd;--hd:#ffd2c2}
+:root[data-th]:not([data-th=""]) :is(html,body,input,select,textarea,option,button){background-color:var(--sf);color:var(--ink)}
+:root[data-th]:not([data-th=""]) body{background:var(--bg)}
+:root[data-th]:not([data-th=""]) .gw thead tr>th{background:var(--hd);color:var(--ink)}
+:root[data-th]:not([data-th=""]) th{background:var(--hd);color:var(--ink)}
+:root[data-th]:not([data-th=""]) :is(.pri,nav a.on){background:var(--ac);color:#fff;border-color:var(--ac)}
+:root[data-th]:not([data-th=""]) td input{background:transparent}
+.gw table{border-collapse:separate;border-spacing:0}.gw thead tr>th{height:34px;box-sizing:border-box}.gw thead tr.fr>th{top:34px}.gw thead tr.er>th{top:68px;height:40px}
+table.fx td,table.fx th{overflow:hidden;text-overflow:ellipsis}
+</style></head><body>
+<header><h1 id="ttl">Supply Chain<small id="sub"></small></h1><div class="bar"><span id="st"></span><span id="pr"></span><button id="bx">Export Excel</button><button id="bi">Import Excel</button><button id="bo">Sign out</button><input id="fi" type="file" accept=".xlsx,.xls" hidden></div></header>
+<nav id="nav"></nav><main id="v"></main>
+<script>function showErr(m){var v=document.getElementById("v");if(v)v.innerHTML="<h2>Something went wrong</h2><pre style=\"white-space:pre-wrap\">"+String(m).replace(/</g,"&lt;")+"</pre><p>Please send this message to whoever set up the app.</p>"}addEventListener("error",function(e){showErr(e.message+(e.lineno?" (line "+e.lineno+")":""))});addEventListener("unhandledrejection",function(e){showErr(e.reason&&e.reason.message||e.reason)})</script>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+let SEED=null;
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const SC={
+Orders:'A:Order|B:Supplier:sup|C:SKU:sku|D:Order QTY:n|E:Unit Price:n|F:Currency:cur|=G:Received QTY:n|H:Ready stock:n|=I:Backorder QTY:n|J:Cancelled QTY:n|K:Cancellation Reason|=L:Goods Type|=M:Brand|=N:Size|=O:ORDER SKU|=P:Status|=Q:Total Order Amount:n|=R:Total Received Amount:n|=S:Backorder Amount:n|=T:Backorder SKU|U:Order Number Unique:n|V:OLD SKU',
+Backorder:'=A:Supplier|=B:Order|=C:Brand|=D:Backorder SKU|=E:Backorder:n|=F:Price:n|=G:Currency',
+Receiving:'A:Num:n|=B:Order|=C:Product Type|D:Order SKU:bo|=E:Available:n|F:Received:n|=G:Price:n|=H:Final Price:n|=I:Total Amount:n|=J:Currency|K:PI|L:Cost or Discount:n|M:Cost Comment|=N:Stock:n|=O:PI SKU|=P:Supplier|=Q:Brand|=R:Stock SKU|S:OLD SKU|T:OLD PI SKU',
+Loading:'=A:PI|B:SKU:stock|C:Truck/Container Number:cont|D:Container Type|=E:Available QTY:n|F:Loaded QTY:n|=G:Price:n|=H:Currency|=I:Loaded amount:n|J:Received in Uzbekistan:n|=K:Difference:n|=L:Arrived|=M:Loaded Date:d|=N:Month|=O:Product Type|=P:Brand|=Q:Location|=R:Supplier|S:Number:n|T:OLD PI SKU|=U:J = W ?|V:SKU (old)|W:Received QTY:n',
+Containers:'A:Number:n|B:Container|=C:Container Number|=D:Total QTY:n|=E:Loaded Amount:n|=F:Currency|G:Loaded:d|H:Departure:d|I:In Custom:d|J:In Kokand:d|=K:Location|=L:Waiting days|M:Logistic Company:log|N:Logistic Fee:n|O:Fee Currency|P:Doubling:n|Q:Company Fee:n|R:Extra:n|=S:Total:n|T:Comment|=U:Type|V:Due date:d|W:Note',
+Payments:'A:Number:n|B:Supplier:sup|C:Amount:n|D:Currency:cur|E:Date:d|F:Comment|G:Rate:n|=H:Converted RMB:n',
+SKU_DB:'=A:SKU Code (auto: Brand Size Pattern)|B:Brand|C:Pattern / Model|D:Size|E:Goods Type:goods|F:Load / Speed Index|G:Default Supplier:sup|H:Weight:n|I:CBM:n|J:Reference Price:n|K:Min Stock Level:n|=L:Total order:n|=M:Total Received:n|=N:Total En-Route:n|=O:Total in Custom:n|=P:We should have received:n|=Q:Actually received:n|=R:Not in Invoice:n|=S:Total Difference:n',
+NII:'A:Number:n|B:PI|C:Container|D:Brand|E:SKU|F:Available stock:n|G:Loaded:n|H:Price:n|I:Currency|=J:Total Amount:n|K:Container Number|L:Loaded Date:d|M:Month|N:Location|O:Received QTY:n|=P:Difference:n|Q:Type|R:Highlight:hl',
+Report:'A:Ready:n|B:Amount:n|C:Currency:cur|D:Payment Status:pay|E:Comment|F:Main Issues|G:Important Notes|H:Highlight:hl',
+Sup:'A:Supplier ID|B:Supplier Name',
+Plan:'A:Brand|B:Pattern|C:Size|D:PCS:n|E:April:n|F:May:n|G:June:n|H:July:n|I:August:n|J:September:n|K:October:n|L:November:n|M:December:n',
+Taken:'A:Month|B:Planned order:n|C:Taken:n|D:Brand|E:Total Taken Amount:n|F:Note'};
+const TITLE={NII:'Not in Invoice',SKU_DB:'SKU_DB',Sup:'Suppliers',Plan:'Brand purchase plan (Apr–Dec)',Taken:'Goods taken Jan–Mar'};
+const TABS=[['report','Report','Report'],['dashboard','Dashboard'],['orders','Orders','Orders'],['backorder','Backorder','Backorder'],['receiving','Receiving','Receiving'],['loading','Loading','Loading'],['containers','Containers','Containers'],['payments','Payments','Payments'],['balance','Balance'],['sku-db','SKU_DB','SKU_DB'],['not-in-invoice','Not in Invoice','NII'],['history','History'],['new-order','New order',null,1,'orders'],['new-receipt','New receipt',null,1,'receiving'],['settings','Settings']];
+const AUTO={Orders:'U',Receiving:'A',Containers:'A',Payments:'A',NII:'A',Loading:'S'};
+const COLS={};for(const[n,s]of Object.entries(SC))COLS[n]=s.split('|').map(p=>{const c=p[0]==='=';if(c)p=p.slice(1);const[k,h,t]=p.split(':');return{k,h,c,t:t||'s'}});
+const RULES=['Fortuna: Rebate 2% for 120k and over. Rebate 3% for 150k and over.','TBB: Rebate 1% for 12k and over.','Smartline: Rebate 2% for 100k and over. Rebate 3,5% for 150k and over.','Powsea: Rebate 1% for 150k and over. Rebate 2% for 200k and over.'];
+const lc=x=>String(x??'').toLowerCase(),N=x=>+x||0,esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NF=new Intl.NumberFormat('en-US',{maximumFractionDigits:2}),fmt=v=>typeof v==='number'?NF.format(v):v===true?'TRUE':v===false?'FALSE':(v??'');
+const $=s=>document.querySelector(s);let DB,UI={},TOD='';
+/* ---------- team storage (Supabase) ---------- */
+const CFG=window.SCM_CONFIG||{url:'',key:''};
+let sb,ME,ROLE,CAN=false,CUR,HIST=null;
+const SH=['Orders','Receiving','Loading','Containers','Payments','SKU_DB','NII','Report','Sup','Plan','Taken'];
+const msg=t=>{$('#st').textContent=t;if(/^(saved|deleted|⚠|imported)/.test(t))toast(t)};
+const save=()=>{try{localStorage.setItem('scm-ui',JSON.stringify({Dash:DB.Dash,Balance:DB.Balance}))}catch(e){}};
+function fresh(){const s=SEED,S=s.Settings,o={v:1};for(const n of['Orders','Receiving','Loading','Containers','Payments','SKU_DB','NII','Report'])o[n]=s[n==='NII'?'Not in Invoice':n];
+ const L=(a,keys)=>a.map(r=>Object.fromEntries([...keys].map((k,i)=>[k,r[i]]).filter(e=>e[1]!=null&&e[1]!=='')));
+ o.Settings={params:S.params,goods:S.goods,ship:S.ship,pay:S.pay,cur:S.cur,log:S.log};o.Sup=L(S.sup,'AB');o.Plan=L(S.plan,'ABCDEFGHIJKLM');o.Taken=L(S.taken,'ABCDEF');o.Balance=s.Balance;o.Dash=s.Dashboard;return o}
+
+async function loadAll(){DB={Settings:{params:{name:'',fx:7.1,asOf:''},goods:[],ship:[],pay:[],cur:[],log:[]},Balance:{sel:''},Dash:{brand:'',loc:'In Custom'}};SH.forEach(n=>DB[n]=[]);
+ for(let a=0;;a+=1000){const{data,error}=await sb.from('sc_rows').select('id,sheet,data').order('id').range(a,a+999);if(error)throw error;for(const d of data)(DB[d.sheet]??=[]).push({id:d.id,...d.data});msg('loading '+(a+data.length)+' rows…');if(data.length<1000)break}
+ const{data:st}=await sb.from('sc_settings').select('*');for(const s of st||[])DB.Settings[s.key]=s.value;
+ try{Object.assign(DB,JSON.parse(localStorage.getItem('scm-ui')||'{}'))}catch(e){}
+ if(!DB.Dash.brand)DB.Dash.brand=DB.Plan[0]?.A||'';if(!DB.Balance.sel)DB.Balance.sel=DB.Sup[0]?.B||''}
+async function dbAdd(n,r){const{data,error}=await sb.from('sc_rows').insert({sheet:n,data:r}).select('id,data').single();if(error)return msg('⚠ '+error.message);if(!DB[n].some(x=>x.id===data.id))DB[n].push({id:data.id,...data.data});recalc()}
+async function dbPatch(r,k,v){const{error}=await sb.rpc('patch_row',{p_id:r.id,p_patch:{[k]:v===''?null:v}});msg(error?'⚠ not saved: '+error.message:'saved '+new Date().toLocaleTimeString())}
+async function dbDel(r){const{error}=await sb.from('sc_rows').delete().eq('id',r.id);msg(error?'⚠ '+error.message:'deleted')}
+async function dbSet(key,value){const{error}=await sb.from('sc_settings').upsert({key,value,updated_at:new Date().toISOString()});msg(error?'⚠ '+error.message:'saved')}
+async function bulkSend(n,a){for(let i=0;i===0||i<a.length;i+=500){const{error}=await sb.rpc('bulk_load',{p_sheet:n,p_rows:a.slice(i,i+500),p_append:i>0});if(error){msg('⚠ '+error.message);return false}}return true}
+async function seedAll(){try{SEED=await(await fetch('seed.json')).json()}catch(e){return msg('⚠ seed.json not found next to index.html')}const f=fresh(),tot=SH.reduce((a,n)=>a+f[n].length,0);let d=0;for(const n of SH){if(!await bulkSend(n,f[n]))return;d+=f[n].length;msg('loading data… '+d+'/'+tot)}
+ for(const k of['goods','ship','pay','cur','log','params'])await dbSet(k,f.Settings[k]);location.reload()}
+let sft;function soft(){clearTimeout(sft);sft=setTimeout(()=>{calc();if(/^#new-/.test(location.hash))return;const a=document.activeElement,v=$('#v');if(a&&v.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){CUR?._r?.();return}const w=v.querySelector('.w'),s=w?[w.scrollTop,w.scrollLeft]:0;lists();route();const w2=v.querySelector('.w');if(s&&w2){w2.scrollTop=s[0];w2.scrollLeft=s[1]}},300)}
+let IMPORTING=false;const same=(r,d)=>{for(const k in d)if(d[k]!=null&&JSON.stringify(d[k])!==JSON.stringify(r[k]))return false;for(const k in r)if(k!=='id'&&k!=='x'&&k!=='_n'&&d[k]==null)return false;return true};
+function live(){const ch=sb.channel('team',{config:{presence:{key:ME}}}),T=table=>({event:'*',schema:'public',table});
+ ch.on('postgres_changes',T('sc_rows'),p=>{const o=p.new;if(IMPORTING)return;if(p.eventType==='DELETE'){for(const n of SH){const i=DB[n].findIndex(r=>r.id===p.old.id);if(i>=0){DB[n].splice(i,1);break}}}
+  else{if(IMPORTING)return;const A=DB[o.sheet]??=[],r=A.find(r=>r.id===o.id),nr={id:o.id,...o.data};if(r&&same(r,o.data))return;if(r){for(const k in r)if(k!=='x'&&k!=='id')delete r[k];Object.assign(r,nr)}else A.push(nr)}soft()})
+ .on('postgres_changes',T('sc_settings'),p=>{DB.Settings[p.new.key]=p.new.value;soft()})
+ .on('postgres_changes',T('sc_changes'),p=>{if(HIST){HIST.unshift(p.new);if(location.hash==='#history')$('#hs')?.onchange?.()}})
+ .on('presence',{event:'sync'},()=>{const u=Object.keys(ch.presenceState());$('#pr').textContent='● '+u.length+' online: '+u.map(x=>x.split('@')[0]).join(', ')})
+ .subscribe(s=>{if(s==='SUBSCRIBED')ch.track({at:Date.now()})})}
+/* ---------- calculation engine (mirrors the Excel formulas) ---------- */
+const X=(r,o={})=>{const p=new Proxy({},{set(t,k,v){t[k]=r.ov&&k in r.ov?r.ov[k]:v;return true}});Object.assign(p,o);return p};
+const mul=(a,b)=>{const bad=v=>typeof v==='string'&&v!==''&&(v.trim()===''||isNaN(+v));return bad(a)||bad(b)?'#VALUE!':N(a)*N(b)};
+const sumMap=(a,kf,vf)=>{const m=new Map();for(const r of a){const k=lc(kf(r));if(k)m.set(k,(m.get(k)||0)+N(vf(r)))}return m};
+const first=(a,kf,f=0)=>{const m=new Map();for(let i=f;i<a.length;i++){const k=lc(kf(a[i]));if(k&&!m.has(k))m.set(k,a[i])}return m};
+const days=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/864e5);
+function calc(){const P=DB.Settings.params,T=P.asOf||new Date().toISOString().slice(0,10);TOD=T;const{SKU_DB:K,Orders:O,Receiving:R,Loading:L,Containers:C,Payments:Y,NII:I}=DB;const ov=r=>{for(const k in r.ov)r.x[k]=r.ov[k]};
+ K.forEach(r=>r.x=X(r,{A:r.B?`${r.B} ${r.D??''} ${r.C??''}`:''}));const skm=first(K,r=>r.x.A);
+ O.forEach(r=>{const s=skm.get(lc(r.C)),x=r.x=X(r);x.L=r.C?(s?s.E??'':'SKU not found'):'';x.M=r.C?(s?s.B:'SKU not found'):'';x.N=r.C?(s?s.D:'SKU not found'):'';x.O=r.C?`${r.C}   |${r.U??''}`:''});
+ const rf=sumMap(R,r=>r.D,r=>r.F);
+ O.forEach(r=>{const x=r.x;x.G=r.C?rf.get(lc(x.O))||0:'';x.I=r.C?N(r.D)-N(x.G)-N(r.H)-N(r.J):'';x.P=!r.C?'':x.I===0?'Finished':x.I>0?'Unfinished':'Received More';x.Q=r.D==null||r.D===''?'':mul(r.D,r.E);x.R=x.G===''?'':mul(x.G,r.E);x.S=x.I===''?'':mul(x.I,r.E);x.T=x.I>0?x.O:''});
+ const om=first(O,r=>r.x.O),oi=sumMap(O,r=>r.x.O,r=>r.x.I);
+ R.forEach(r=>{const x=r.x=X(r),o=r.D?om.get(lc(r.D)):0;x.B=o?o.A:'';x.C=o?o.x.L:'';x.E=r.D?oi.get(lc(r.D))||0:'';x.G=o?o.E:'';x.H=r.D?N(x.G)+N(r.L):'';x.J=o?o.F:'';x.P=o?o.B:'';x.Q=o?o.x.M:'';ov(r);x.O=`${r.D??''}   |${r.A??''}`;x.I=N(x.H)*N(r.F)});
+ const lf=sumMap(L,r=>r.B,r=>r.F);R.forEach(r=>{r.x.N=N(r.F)-(lf.get(lc(r.x.O))||0);r.x.R=r.x.N>0?r.x.O:''});
+ C.forEach(r=>{const x=r.x=X(r),g=r.G,h=r.H,i=r.I,j=r.J;x.K=!r.B?'':(g&&!h&&!i&&!j)?'Loaded':(g&&h>T&&!i&&!j)?'Loaded':(g&&h<=T&&!i&&!j)?'Enroute':(g&&h&&i&&!j)?'In Custom':(g&&h&&i&&j)?'In Kokand':'';x.L=x.K==='In Custom'?days(T,i):x.K==='Loaded'?days(T,g):x.K==='Enroute'?days(T,h):x.K==='In Kokand'?'Arrived':'';ov(r)});
+ const rm=first(R,r=>r.x.O),rn=sumMap(R,r=>r.x.O,r=>r.x.N),c1=first(C,r=>r.B,1),ca=first(C,r=>r.B);
+ L.forEach(r=>{const x=r.x=X(r),m=r.B?rm.get(lc(r.B)):0;x.A=m?m.K:'';x.E=r.B?rn.get(lc(r.B))||0:'';x.G=m?m.x.H:'';x.H=m?m.x.J:'';x.I=r.B?N(x.G)*N(r.F):'';x.K=N(r.J)-N(r.F);const a=r.C?c1.get(lc(r.C)):0;x.M=a?a.G||'':'';x.N=x.M?MON[+x.M.slice(5,7)-1]:'';x.O=m?m.x.C:'';x.P=m?m.x.Q:'';const b=r.C?ca.get(lc(r.C)):0;x.Q=b?b.x.K:'';x.R=m?m.x.P:'';x.L=x.Q==='In Kokand'?'YES':'NO';x.U=N(r.J)===N(r.W)});
+ const lm=first(L,r=>r.C),sF=sumMap(L,r=>r.C,r=>r.F),sI=sumMap(L,r=>r.C,r=>r.x.I);
+ C.forEach(r=>{const x=r.x,m=r.B?lm.get(lc(r.B)):0,k=lc(r.B);x.C=m?m.D:'';x.D=r.B?sF.get(k)||0:'';x.E=r.B?sI.get(k)||0:'';x.F=m?m.x.H:'';x.U=m?m.x.O:'';x.S=r.B&&!r.ov?N(r.N)+N(r.P)+N(r.Q)+N(r.R):'';ov(r)});
+ Y.forEach(r=>r.x=X(r,{H:lc(r.D)==='rmb'?N(r.C):N(r.C)*N(r.G)}));I.forEach(r=>r.x=X(r,{J:r.H!=null||r.G!=null?N(r.H)*N(r.G):'',P:N(r.O)-N(r.G)}));
+ const od=sumMap(O,r=>r.C,r=>r.D),og=sumMap(O,r=>r.C,r=>r.x.G),lb=L.map(r=>lc(r.B));
+ const srt=A=>A.map((k,i)=>[k,i]).sort((p,q)=>p[0]<q[0]?-1:p[0]>q[0]?1:0),SL=srt(lb),SI=srt(I.map(n=>lc(n.E))),low=(A,k)=>{let l=0,h=A.length;while(l<h){const m=l+h>>1;A[m][0]<k?l=m+1:h=m}return l};
+ K.forEach(r=>{const x=r.x,a=lc(x.A);if(!a){return}const k=a;x.L=od.get(k)||0;x.M=og.get(k)||0;x.N=x.O=x.P=x.Q=0;for(let j=low(SL,a);j<SL.length&&SL[j][0].startsWith(a);j++){const r=L[SL[j][1]],q=r.x.Q,f=N(r.F);if(q==='Enroute')x.N+=f;else if(q==='In Custom')x.O+=f;else if(q==='In Kokand'){x.P+=f;x.Q+=N(r.J)}}
+  x.R=0;for(let j=low(SI,a);j<SI.length&&SI[j][0].startsWith(a);j++)x.R+=N(I[SI[j][1]].O);x.S=x.Q+x.R-x.P});
+ const seen=new Set();DB._bo=[];for(const r of O)if(r.x.T&&!seen.has(lc(r.x.T))){seen.add(lc(r.x.T));const o=om.get(lc(r.x.T));DB._bo.push({x:{A:o.B,B:o.A,C:o.x.M,D:r.x.T,E:o.x.I,F:o.E??0,G:o.F}})}}
+/* ---------- grid ---------- */
+const rows=n=>n==='Backorder'?DB._bo:DB[n];const val=(c,r)=>c.c?(r.x?.[c.k]??''):(r[c.k]??'');
+const chip=v=>v===''||v==null?'':`<span class="chip k-${lc(v).replace(/ /g,'-')}">${esc(v)}</span>`;
+const CH=new Set(['Orders.P','Containers.K','Loading.Q','Loading.L','Report.D']);
+let RH=28;const DEF={Orders:'#',Receiving:'#',Loading:'#',Containers:'#',Payments:'#'};
+const FX={Orders:{G:'SUMIF(Receiving ORDER SKU = this ORDER SKU, Received)',I:'Order QTY − Received − Ready stock − Cancelled',L:'Goods type from SKU_DB',M:'Brand from SKU_DB',N:'Size from SKU_DB',O:'SKU & "   |" & Order Number Unique',P:'Backorder = 0 → Finished · > 0 → Unfinished · < 0 → Received More',Q:'Order QTY × Unit Price',R:'Received × Unit Price',S:'Backorder × Unit Price',T:'ORDER SKU if Backorder > 0'},
+Receiving:{B:'Order name from Orders (by Order SKU)',C:'Goods type from Orders',E:'SUMIF(Orders backorder by ORDER SKU)',G:'Unit price from Orders',H:'Price + Cost or Discount',I:'Final Price × Received',J:'Currency from Orders',N:'Received − SUMIF(Loading Loaded QTY by PI SKU)',O:'Order SKU & "   |" & Num',P:'Supplier from Orders',Q:'Brand from Orders',R:'PI SKU if Stock > 0'},
+Loading:{A:'PI from Receiving (by SKU)',E:'SUMIF(Receiving stock by PI SKU)',G:'Final price from Receiving',H:'Currency from Receiving',I:'Price × Loaded QTY',K:'Received in Uzbekistan − Loaded',L:'YES if container Location = In Kokand',M:'Loaded date from Containers',N:'Month name of Loaded Date',O:'Goods type from Receiving',P:'Brand from Receiving',Q:'Location from Containers',R:'Supplier from Receiving',U:'Received in Uzbekistan = Received QTY'},
+Containers:{C:'Container type from Loading',D:'SUMIF(Loading Loaded QTY by container)',E:'SUMIF(Loading Loaded amount by container)',F:'Currency from Loading',K:'Status from dates: Loaded → Enroute → In Custom → In Kokand',L:'Days in current status (vs today)',S:'Logistic Fee + Doubling + Company Fee + Extra',U:'Goods type from Loading'},
+Payments:{H:'RMB: Amount · otherwise Amount × Rate'},SKU_DB:{A:'Brand & " " & Size & " " & Pattern',L:'SUMIF(Orders qty by SKU)',M:'SUMIF(Orders received by SKU)',N:'Loading qty where Location = Enroute',O:'Loading qty where Location = In Custom',P:'Loading qty where Location = In Kokand',Q:'Received in UZ where Location = In Kokand',R:'Not in Invoice received qty',S:'Actually received + Not in Invoice − should have received'},NII:{J:'Price × Loaded',P:'Received − Loaded'}};
+function cell(n,c,r,i){const v=val(c,r);if(c.c){const num=typeof v==='number',o=r.ov&&c.k in r.ov,f=(FX[n]||{})[c.k];return`<td class="c ${num?'n':''} ${num&&v<0||String(v)[0]==='#'?'neg':''}${o?' ovr':''}" data-i="${i}" data-k="${c.k}" title="${esc((f?'= '+f:'')+(o?' · fixed value from Excel':' · locked'))}">${CH.has(n+'.'+c.k)?chip(v):esc(fmt(v))}</td>`}
+ if(n==='Loading'&&c.k==='C')return`<td>${contSel(`data-i="${i}" data-k="C"${CAN?'':' disabled'}`,v)}</td>`;if(n==='Report'&&'FG'.includes(c.k))return`<td><textarea rows="3" data-i="${i}" data-k="${c.k}"${CAN?'':' disabled'}>${esc(v)}</textarea></td>`;const t=c.t,ty=t==='d'?'date':'text',ls=!'nds'.includes(t)?` list="dl-${t}"`:'';return`<td><input type="${ty}" ${t==='n'?'inputmode="decimal"':''}${ls} value="${esc(v)}" data-i="${i}" data-k="${c.k}"${CAN&&!lk(n)?'':' disabled'}></td>`}
+const CW=c=>/sku/i.test(c.h)?300:c.t==='n'?100:c.t==='d'?125:/Container|Comment|Reason|Supplier/i.test(c.h)?170:130;
+function grid(n,host){const U=UI[n]??={q:'',f:{},s:DEF[n]||null,d:DEF[n]?-1:1},cols=COLS[n],ro=n==='Backorder'||!CAN||lk(n),cs=cols.length+(ro?0:1),hc=cols.find(c=>c.t==='hl'),R=()=>rows(n),W=()=>host.querySelector('.w');let ix=[],st=-1,raf,SEL=null,drag=0,NR={};const paint=()=>{host.querySelectorAll('td.sel').forEach(x=>x.classList.remove('sel'));if(!SEL)return;const a=Math.min(SEL.p1,SEL.p2),b=Math.max(SEL.p1,SEL.p2),c=Math.min(SEL.c1,SEL.c2),d=Math.max(SEL.c1,SEL.c2);host.querySelectorAll('tbody tr[data-p]').forEach(tr=>{const p=+tr.dataset.p;if(p>=a&&p<=b)for(let k=c;k<=d;k++)tr.cells[k+(ro?0:1)]?.classList.add('sel')})};const gid=Symbol();host._g=gid;
+ const calcIx=()=>{const A=R(),q=lc(U.q),a=[],fl=Object.entries(U.f||{}).filter(e=>e[1]).map(([k,v])=>[cols.find(c=>c.k===k),pf(v)]);for(let i=0;i<A.length;i++)if((!q||cols.some(c=>lc(fmt(val(c,A[i]))).includes(q)))&&fl.every(([c,f])=>f(val(c,A[i]))))a.push(i);
+  if(U.s==='#')a.sort((x,y)=>(x-y)*U.d);else if(U.s){const c=cols.find(c=>c.k===U.s),e=v=>v===''||v==null;a.sort((x,y)=>{const p=val(c,A[x]),z=val(c,A[y]);if(e(p)||e(z))return e(p)?(e(z)?0:1):-1;return(typeof p==='number'&&typeof z==='number'?p-z:String(p).localeCompare(String(z)))*U.d})}ix=a};
+ const body=()=>{if(host._g!==gid)return;const w=W(),vis=Math.ceil(w.clientHeight/RH)+1,s=Math.max(0,Math.floor(w.scrollTop/RH)-12),e=Math.min(ix.length,s+vis+24);st=s;
+  host.querySelector('tbody').innerHTML=`<tr class="sp" style="height:${s*RH}px"><td colspan="${cs}"></td></tr>`+ix.slice(s,e).map((i,j)=>`<tr data-p="${s+j}"${hc?` class="hl-${lc(R()[i][hc.k])}"`:''}>${ro?'':`<td><button data-a="del" data-i="${i}" title="Delete row">✕</button></td>`}${cols.map(c=>cell(n,c,R()[i],i)).join('')}</tr>`).join('')+`<tr class="sp" style="height:${(ix.length-e)*RH}px"><td colspan="${cs}"></td></tr>`;
+  host.querySelector('.cnt').textContent=ix.length.toLocaleString()+' rows'+(U.q?' (filtered)':'');host._sum?.();paint();const r1=host.querySelector('tbody tr:nth-child(2)');if(r1){const h=r1.getBoundingClientRect().height;if(h>10&&Math.abs(h-RH)>.3){RH=h;body()}}};
+ const full=()=>{host.innerHTML=`<div class="bar"><input type="search" placeholder="Search ${esc(TITLE[n]||n)}…" value="${esc(U.q)}">${ro?'':'<button data-a="pr">Paste rows</button>'}<button data-a="fr" title="Ctrl+H">Find &amp; replace</button><button data-a="cf">Clear filters</button><span class="cnt"></span><span class="note">Type in the boxes under the headers to filter: text, &gt;10, &lt;=5, =exact, ! (not empty), = (empty), a|b (either). Grey = formula (locked).</span></div><div class="w gw"><table style="width:${cols.reduce((a,c)=>a+colW(n,c),ro?0:44)}px"><colgroup>${ro?'':'<col style="width:44px">'}${cols.map(c=>`<col style="width:${colW(n,c)}px">`).join('')}</colgroup><thead><tr>${ro?'':'<th></th>'}${cols.map(c=>`<th data-s="${c.k}" title="${c.c?'Formula column':'Input column'}">${esc(c.h)}${U.s===c.k?(U.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr><tr class="fr">${ro?'':'<th></th>'}${cols.map(c=>`<th><input data-f="${c.k}" placeholder="filter…" value="${esc(U.f?.[c.k]||'')}"></th>`).join('')}</tr>${ro?'':er()}</thead><tbody></tbody></table></div>`;
+  const sm=decorate(host,n,cols,ro);host._sum=()=>summary(sm,n,cols,ix,U);const q=host.querySelector('input[type=search]');q.oninput=()=>{clearTimeout(q.t);q.t=setTimeout(()=>{U.q=q.value;calcIx();W().scrollTop=0;body()},200)};
+  W().onscroll=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(host._g!==gid)return;const s=Math.max(0,Math.floor(W().scrollTop/RH)-12);if(Math.abs(s-st)>=4||(s===0&&st!==0))body()})};calcIx();body()};
+ const er=()=>`<tr class="er"><th><button data-a="ne" class="pri" title="Add this row (Enter)">＋</button></th>${cols.map(c=>c.c?'<th class="ec"></th>':n==='Loading'&&c.k==='C'?`<th>${contSel('data-e="C"',NR.C??'')}</th>`:`<th><input data-e="${c.k}" type="${c.t==='d'?'date':'text'}" ${c.t==='n'?'inputmode="decimal"':''}${!'nds'.includes(c.t)?` list="dl-${c.t}"`:''} placeholder="${AUTO[n]===c.k?'auto':'new entry…'}" value="${esc(NR[c.k]??'')}"></th>`).join('')}</tr>`;
+ const commit=()=>{const d={};cols.forEach(c=>{if(c.c)return;const v=cv(c,NR[c.k]??'');if(v!=='')d[c.k]=v});if(!Object.keys(d).length)return;if(AUTO[n]&&d[AUTO[n]]==null)d[AUTO[n]]=Math.max(0,...R().map(x=>N(x[AUTO[n]])))+1;NR={};host.querySelectorAll('tr.er input').forEach(i=>i.value='');dbAdd(n,d).then(()=>{calcIx();W().scrollTop=0;body();host.querySelector('tr.er input')?.focus();toast('Row added')})};
+ full();CUR=host;host._b=body;host._n=n;if(JUMP&&JUMP.n===n){const j=JUMP;JUMP=null;U.q='';U.f={};full();const p=ix.indexOf(j.i);if(p>=0){W().scrollTop=Math.max(0,(p-3)*RH);body();SEL={p1:p,c1:0,p2:p,c2:cols.length-1};paint()}}
+ host.onclick=e=>{const b=e.target.closest('button,th');if(!b)return;const a=b.dataset.a;if(b.dataset.s){U.d=U.s===b.dataset.s?-U.d:1;U.s=b.dataset.s;full()}
+  else if(a==='fr')findReplace(n);else if(a==='pr')pasteRows(n);else if(a==='cf'){U.f={};U.q='';SEL=null;full()}
+  else if(a==='ne')commit();else if(a==='clr')host._clr();else if(a==='add'){const r={};if(AUTO[n])r[AUTO[n]]=Math.max(0,...R().map(x=>N(x[AUTO[n]])))+1;dbAdd(n,r).then(()=>{U.q='';full();W().scrollTop=Math.max(0,(ix.indexOf(R().length-1)-1)*RH);body()})}
+  else if(a==='del'){if(b.dataset.ok){const r=R()[+b.dataset.i];r._n=n;DB[n].splice(+b.dataset.i,1);recalc();calcIx();body();dbDel(r)}else{b.dataset.ok=1;b.textContent='sure?';setTimeout(()=>{b.dataset.ok='';b.textContent='✕'},2500)}}};
+ host.onchange=e=>{const t=e.target;if(!t.dataset.k||!/INPUT|SELECT|TEXTAREA/.test(t.tagName))return;const r=R()[+t.dataset.i],c=cols.find(c=>c.k===t.dataset.k);let v=t.value;if(c.t==='n')v=v===''?'':isNaN(+v)?v:+v;if(v==='')delete r[c.k];else r[c.k]=v;recalc();refresh(host,n,cols);dbPatch(r,c.k,v)};
+ host.onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.e!==undefined){e.preventDefault();commit();return}if(e.key==='Escape'&&SEL){SEL=null;paint()}if(e.key==='Enter'&&e.target.dataset.k&&e.target.tagName==='INPUT'&&!e.target.closest('td.c')){const k=e.target.dataset.k,nx=e.target.closest('tr').nextElementSibling;e.target.blur();nx?.querySelector(`input[data-k="${k}"]`)?.focus()}};
+ host.ondblclick=e=>{if(e.target.closest('td.c'))toast(LOCK)};
+ host._clr=()=>{if(!CAN||lk(n)||n==='Backorder'||!SEL)return;const A=R(),chg=new Map();let locked=0;for(let p=Math.min(SEL.p1,SEL.p2);p<=Math.max(SEL.p1,SEL.p2);p++){const r=A[ix[p]];if(!r)continue;for(let k=Math.min(SEL.c1,SEL.c2);k<=Math.max(SEL.c1,SEL.c2);k++){const c=cols[k];if(c.c){locked++;continue}if(r[c.k]===undefined)continue;delete r[c.k];(chg.get(r)||chg.set(r,{}).get(r))[c.k]=null}}if(!chg.size){if(locked)toast(LOCK);return}recalc();body();dbPatchMany([...chg]);toast(locked?'Cleared. Formula cells: '+LOCK:'Cleared · Ctrl+Z to undo')};
+ host.oninput=e=>{const t=e.target;if(t.dataset.e!==undefined){NR[t.dataset.e]=t.value;return}if(t.dataset.f===undefined)return;clearTimeout(t.tm);t.tm=setTimeout(()=>{(U.f??={})[t.dataset.f]=t.value;calcIx();W().scrollTop=0;body()},250)};
+ const pos=td=>{const tr=td&&td.closest('tr');return tr&&tr.dataset.p!==undefined?[+tr.dataset.p,td.cellIndex-(ro?0:1)]:null};
+ host.onmousedown=e=>{const td=e.target.closest('tbody td'),q=pos(td);if(!q||e.target.closest('button'))return;if(e.shiftKey&&SEL){SEL.p2=q[0];SEL.c2=q[1];e.preventDefault()}else SEL={p1:q[0],c1:q[1],p2:q[0],c2:q[1]};drag=1;paint()};
+ host.onmouseover=e=>{if(!drag||e.buttons!==1||!SEL)return;const q=pos(e.target.closest('tbody td'));if(!q||(q[0]===SEL.p2&&q[1]===SEL.c2))return;SEL.p2=q[0];SEL.c2=q[1];if(SEL.p1!==SEL.p2||SEL.c1!==SEL.c2){document.activeElement?.blur?.();getSelection().removeAllRanges();host.classList.add('dragging')}paint()};
+ window.onmouseup=()=>{if(host._g!==gid)return;drag=0;host.classList.remove('dragging')};
+ host.onfocusin=(e=>{const t=e.target;if(t.dataset.k&&t.tagName==='INPUT'&&!drag){const q=pos(t.closest('td'));if(q){SEL={p1:q[0],c1:q[1],p2:q[0],c2:q[1]};paint()}}});
+ const multi=()=>SEL&&(SEL.p1!==SEL.p2||SEL.c1!==SEL.c2),prevC=document.oncopy,prevP=document.onpaste;
+ document.oncopy=e=>{if(host._g===gid&&multi()){const A=R(),a=Math.min(SEL.p1,SEL.p2),b=Math.max(SEL.p1,SEL.p2),c=Math.min(SEL.c1,SEL.c2),d=Math.max(SEL.c1,SEL.c2),o=[];for(let p=a;p<=b;p++){const r=A[ix[p]];if(!r)continue;const l=[];for(let k=c;k<=d;k++){const v=val(cols[k],r);l.push(String(v===true?'TRUE':v===false?'FALSE':v).replace(/[\t\r\n]+/g,' '))}o.push(l.join('\t'))}e.clipboardData.setData('text/plain',o.join('\n'));e.preventDefault();toast('Copied '+o.length+' rows × '+(d-c+1)+' columns')}else prevC?.(e)};
+ document.onpaste=e=>{if(host._g===gid&&CAN&&e.target.dataset?.e!==undefined){const x=(e.clipboardData.getData('text/plain')||'').replace(/\r/g,'').replace(/\n+$/,'');if(x.includes('\t')||x.includes('\n')){e.preventDefault();let j=cols.findIndex(c=>c.k===e.target.dataset.e);x.split('\n')[0].split('\t').forEach(v=>{while(cols[j]&&cols[j].c)j++;const c=cols[j++];if(c){NR[c.k]=v.trim();const i=host.querySelector(`input[data-e="${c.k}"]`);if(i)i.value=v.trim()}});if(x.includes('\n'))toast('Only the first line was used. Use Paste rows for many rows.');return}}
+ if(host._g!==gid||!CAN||lk(n)||n==='Backorder'||!SEL||!(host.contains(e.target)||!e.target.closest?.('input,textarea,select'))){prevP?.(e);return}
+  const tx=(e.clipboardData.getData('text/plain')||'').replace(/\r/g,'').replace(/\n+$/,'');if(!tx)return;const T=tx.split('\n').map(l=>l.split('\t'));if(T.length===1&&T[0].length===1&&!multi())return;e.preventDefault();
+  const A=R(),a=Math.min(SEL.p1,SEL.p2),c0=Math.min(SEL.c1,SEL.c2),b=Math.max(SEL.p1,SEL.p2),d=Math.max(SEL.c1,SEL.c2),fill=T.length===1&&T[0].length===1,rr=fill?b-a+1:T.length,cc=fill?d-c0+1:Math.max(...T.map(x=>x.length)),chg=new Map();let over=0,cells=0;
+  for(let i=0;i<rr;i++){const p=a+i;if(p>=ix.length){over++;continue}const r=A[ix[p]];for(let j=0;j<cc;j++){const c=cols[c0+j];if(!c||c.c)continue;const v=cv(c,fill?T[0][0]:(T[i][j]??'')),o=r[c.k];if(v===''){if(o===undefined)continue;delete r[c.k]}else{if(o===v)continue;r[c.k]=v}cells++;(chg.get(r)||chg.set(r,{}).get(r))[c.k]=v===''?null:v}}
+  recalc();body();if(chg.size)dbPatchMany([...chg]);toast('Pasted '+cells+' cells into '+chg.size+' rows'+(over?' · '+over+' rows past the end were ignored (use Paste rows to add new rows)':''))};
+ host._r=()=>refresh(host,n,cols)}
+function refresh(host,n,cols){host.querySelectorAll('td.c').forEach(td=>{if(td.querySelector('input'))return;const c=cols.find(c=>c.k===td.dataset.k),r=rows(n)[+td.dataset.i],v=val(c,r);td.innerHTML=CH.has(n+'.'+c.k)?chip(v):esc(fmt(v));td.classList.toggle('neg',typeof v==='number'&&v<0||String(v)[0]==='#');td.classList.toggle('ovr',!!(r.ov&&c.k in r.ov))})}
+let rt;const recalc=()=>{clearTimeout(rt);calc()};
+/* ---------- views ---------- */
+const tbl=(h,rs,cls='')=>`<div class="w"><table class="${cls}"><thead><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rs.map(r=>`<tr>${r.map(x=>`<td class="${typeof x==='number'?'n':''}">${esc(fmt(x))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const opts=(a,s)=>a.map(x=>`<option value="${esc(x)}" ${x===s?'selected':''}>${esc(x)}</option>`).join('');
+function dashboard(el){const D=DB.Dash,C=DB.Containers,Rp=DB.Report,L=DB.Loading,brands=[...new Set([...DB.Plan.map(r=>r.A),...DB.Taken.map(r=>r.D),...L.map(r=>r.x.P)].filter(Boolean).map(x=>String(x).trim()))].sort();
+ const cnt=s=>C.filter(r=>r.x.K===s).length,sup=new Set(DB._bo.map(r=>lc(r.x.A)));
+ const nd=(s,c)=>Rp.filter(r=>lc(r.D)==='not paid'&&(!c||r.C===c));const due=c=>nd(0,c).reduce((a,r)=>a+N(r.B),0),ready=Rp.filter(r=>lc(r.D)==='not paid').reduce((a,r)=>a+N(r.A),0);
+ const tl=x=>lc(x).trim(),b=tl(D.brand),mon=MON.map((m,i)=>{let pl,tk,am;const tr=DB.Taken.filter(r=>r.A===m&&tl(r.D)===b);
+  if(i<3)pl=tr.reduce((a,r)=>a+N(r.B),0);else pl=DB.Plan.filter(r=>tl(r.A)===b).reduce((a,r)=>a+N(r['EFGHIJKLM'[i-3]]),0);
+  if(i<2){tk=tr.reduce((a,r)=>a+N(r.C),0);am=tr.reduce((a,r)=>a+N(r.E),0)}else{const q=L.filter(r=>r.x.N===m&&tl(r.x.P)===b);tk=q.reduce((a,r)=>a+N(r.F),0);am=q.reduce((a,r)=>a+N(r.x.I),0)}
+  return[m,pl,tk,am,i<2?'Last year':pl?(tk/pl*100).toFixed(1)+'%':'']});
+ const tot=['Yearly Total',0,0,0,mon[0]&&''];for(const r of mon){tot[1]+=r[1];tot[2]+=r[2];tot[3]+=r[3]}tot[4]=tot[1]?(tot[2]/tot[1]*100).toFixed(1)+'%':'';
+ const lr=C.filter(r=>r.x.K===D.loc).map(r=>[r.B,r.x.D,r.x.E,r.x.F,r.G]);
+ const rb={fortuna:[.02,120000],'largo s':[.035,0],tbb:[.02,12000]}[D.brand.trim().toLowerCase()];
+ el.innerHTML=`${owner({cnt,due,ready,sup})}
+ <div class="bar"><b>Brand:</b><select id="db">${opts(brands,D.brand)}</select><b>Trucks with status:</b><select id="dl">${opts(['Loaded','Enroute','In Custom','In Kokand'],D.loc)}</select></div>
+ <div class="g2"><div><h2>${new Date(TOD).getFullYear()} purchases: ${esc(D.brand)}</h2>${chart(mon)}${tbl(['Month','Planned order','Taken','Total amount','Percentage'],[...mon,tot])}
+ ${rb?`<h2>Rebate</h2>${tbl(['Brand','Rebate amount','Missing QTY','Rebate × 0.05'],[[D.brand,tot[3]*rb[0],rb[1]?tot[2]-rb[1]*(D.brand.trim()==='Fortuna'?1:1):'no fixed volume',tot[3]*rb[0]*.05]])}`:''}
+ <h2>Rebate Requirements for 2026</h2>${RULES.map(x=>`<div class="note">${esc(x)}</div>`).join('')}</div>
+ <div><h2>Trucks: ${esc(D.loc)} (${lr.length})</h2>${tbl(['Truck','Loaded QTY','Total amount','Currency','Loaded date'],lr)}</div></div>`;
+ $('#db').onchange=e=>{D.brand=e.target.value;save();dashboard(el)};$('#dl').onchange=e=>{D.loc=e.target.value;save();dashboard(el)}}
+function bal(sup){const R=DB.Receiving,P=DB.Payments,sl=lc(sup),pis=[...new Set(R.filter(r=>lc(r.x.P)===sl&&r.K).map(r=>r.K))];
+ const debts=pis.map(p=>[p,R.filter(r=>r.K===p).reduce((a,r)=>a+N(r.x.I),0),R.find(r=>r.K===p).x.J]),pay=P.filter(r=>lc(r.B)===sl);
+ const tk=c=>debts.filter(d=>lc(d[2])===c).reduce((a,d)=>a+d[1],0),pd=c=>pay.filter(r=>lc(r.D)===c).reduce((a,r)=>a+N(r.C),0);
+ return{debts,pay,usd:[tk('usd'),pd('usd')],rmb:[tk('rmb'),pd('rmb')+pay.filter(r=>lc(r.D)==='usd').reduce((a,r)=>a+r.x.H,0)]}}
+function balance(el){const B=DB.Balance,sups=DB.Sup.map(r=>r.B).filter(Boolean),x=bal(B.sel);
+ el.innerHTML=`<div class="bar"><b>Select a supplier:</b><select id="bs">${opts(sups,B.sel)}</select></div>
+ ${tbl(['Summary','USD','RMB'],[['Taken amount',x.usd[0],x.rmb[0]],['Paid amount',x.usd[1],x.rmb[1]],['Balance (paid − taken)',x.usd[1]-x.usd[0],x.rmb[1]-x.rmb[0]]])}
+ <p class="note">RMB paid = RMB payments + USD payments converted to RMB at the rate on each payment.</p>
+ <div class="g2"><div><h2>Debts (PIs)</h2>${tbl(['PI','PI Amount','Currency'],x.debts)}</div><div><h2>Payments</h2>${tbl(['Amount','Currency','Date','Comment','Rate','Converted RMB'],x.pay.map(r=>[r.C,r.D,r.E,r.F,r.G,r.x.H]))}</div></div>
+ <h2>All suppliers</h2>${tbl(['Supplier','Taken USD','Paid USD','Balance USD','Taken RMB','Paid RMB','Balance RMB'],sups.map(s=>{const y=bal(s);return[s,y.usd[0],y.usd[1],y.usd[1]-y.usd[0],y.rmb[0],y.rmb[1],y.rmb[1]-y.rmb[0]]}).filter(r=>r.slice(1).some(Boolean)))}`;
+ $('#bs').onchange=e=>{B.sel=e.target.value;save();balance(el)}}
+function settings(el){const P=DB.Settings.params,S=DB.Settings,F=[['name','Company name'],['cur','Base currency'],['fx','FX rate: RMB per 1 USD'],['supDays','Supplier payment terms (days after receipt)'],['logDays','Logistics payment terms (days after loading)'],['asOf','As-of date (blank = today)','date'],['soon','“Due soon” warning window (days)'],['tol','Price-change tolerance vs previous PO price']];
+ const LS=[['goods','Goods types'],['ship','Shipment status'],['pay','Payment status'],['cur','Currencies'],['log','Logistic companies']];
+ el.innerHTML=`<h2>App parameters</h2><div class="f">${F.map(f=>`<div><label>${f[1]}</label><input data-p="${f[0]}" type="${f[2]||'text'}" value="${esc(P[f[0]])}"></div>`).join('')}</div>
+ <h2>Lists (one per line)</h2><div class="f">${LS.map(l=>`<div><label>${l[1]}</label><textarea rows="5" data-l="${l[0]}">${esc(S[l[0]].join('\n'))}</textarea></div>`).join('')}</div>
+ ${['Sup','Plan','Taken'].map(n=>`<h2>${TITLE[n]}</h2><div id="g-${n}"></div>`).join('')}`;
+ el.querySelectorAll('[data-p]').forEach(i=>i.onchange=()=>{const k=i.dataset.p;P[k]=['fx','supDays','logDays','soon','tol'].includes(k)?N(i.value):i.value;recalc();$('#sub').textContent=P.name+' · as of '+TOD;dbSet('params',P)});
+ el.querySelectorAll('[data-l]').forEach(i=>i.onchange=()=>{S[i.dataset.l]=i.value.split('\n').map(x=>x.trim()).filter(Boolean);lists();dbSet(i.dataset.l,S[i.dataset.l])});
+ ['Sup','Plan','Taken'].forEach(n=>grid(n,$('#g-'+n)));if(ROLE==='admin'){const u=document.createElement('div');const eb=emptyRows().length;u.innerHTML='<h2>Remove empty rows (admin)</h2><p class="note">Rows with no real content (for example only a number or the word Truck, usually copied from unused Excel rows). '+(eb?'<b>'+eb+' found.</b>':'None found.')+'</p>'+(eb?'<button id="re">Remove '+eb+' empty rows</button>':'')+'<h2>Update data from a new workbook (admin)</h2><p class="note">Replaces ALL rows in every sheet with the contents of <b>seed.json</b> (uploaded next to index.html). Anything entered in the app since the last load (new orders, receipts, edits, overrides) will be overwritten. Use Export Excel first if unsure.</p><button id="ru">Replace all data with seed.json</button>';el.append(u);if($('#re'))$('#re').onclick=function(){if(this.dataset.ok){this.disabled=true;cleanEmpty()}else{this.dataset.ok=1;this.textContent='Click again to delete '+eb+' empty rows';setTimeout(()=>{this.dataset.ok='';this.textContent='Remove '+eb+' empty rows'},4000)}};$('#ru').onclick=function(){if(this.dataset.ok){this.disabled=true;seedAll()}else{this.dataset.ok=1;this.textContent='Click again to confirm: this overwrites everything';setTimeout(()=>{this.dataset.ok='';this.textContent='Replace all data with seed.json'},5000)}};const d=document.createElement('div');d.id='tm';el.append(d);team(d)}}
+function lists(){const dl=(id,a)=>`<datalist id="dl-${id}">${[...new Set(a)].filter(Boolean).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`,S=DB.Settings;
+ $('#dls').innerHTML=dl('sup',DB.Sup.map(r=>r.B))+dl('sku',DB.SKU_DB.map(r=>r.x.A))+dl('cur',S.cur)+dl('goods',S.goods)+dl('log',S.log)+dl('pay',S.pay)+dl('hl',['Yellow','Red','Green'])+dl('bo',DB._bo.map(r=>r.x.D))+dl('stock',DB.Receiving.map(r=>r.x.R))+dl('cont',DB.Containers.map(r=>r.B))+dl('pi',DB.Receiving.map(r=>r.K))}
+function route(){const h=location.hash.slice(1)||'report',t=TABS.find(x=>x[0]===h)||TABS[0];$('#nav').innerHTML=TABS.filter(x=>!x[3]).map(x=>`<a href="#${x[0]}" class="${x===t||t[4]===x[0]?'on':''}">${x[1]}</a>`).join('');const el=$('#v');el.innerHTML='';el.onclick=el.onchange=el.onkeydown=el.ondblclick=el.oninput=el.onmousedown=el.onmouseover=el.onfocusin=null;document.oncopy=document.onpaste=null;el._g=null;CUR=null;
+ ({dashboard,balance,settings,history,'new-order':newOrderPage,'new-receipt':newReceipt})[t[0]]?.(el);if(t[0]==='orders')orders(el);else if(t[0]==='receiving')withNew(el,'Receiving','+ New receipt','new-receipt');else if(t[2])grid(t[2],el)}
+/* ---------- export / import ---------- */
+async function out(name,data){const d=await window.claude?.use?.('downloads').catch(()=>null);if(d){try{await d.save({filename:name,data});return}catch(e){return}}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;a.click()}
+$('#bx').onclick=()=>{const wb=XLSX.utils.book_new();for(const[n,t]of[['Orders'],['Backorder'],['Receiving'],['Loading'],['Containers'],['Payments'],['SKU_DB'],['NII','Not in Invoice'],['Report']]){const cs=COLS[n];XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([cs.map(c=>c.h),...rows(n).map(r=>cs.map(c=>{const v=val(c,r);return typeof v==='boolean'?String(v).toUpperCase():v}))]),t||n)}
+ const S=DB.Settings;XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Parameter','Value'],...Object.entries(S.params),[],['Suppliers'],...DB.Sup.map(r=>[r.A,r.B])]),'Settings');out('Supply_Chain_Export.xlsx',XLSX.write(wb,{type:'array',bookType:'xlsx'}))};
+$('#bi').onclick=()=>$('#fi').click();
+$('#fi').onchange=async e=>{const inp=e.target,f=inp.files[0];inp.value='';if(!f)return;if(ROLE!=='admin')return toast('Only admins can import');
+ const map={Orders:'Orders',Receiving:'Receiving',Loading:'Loading',Containers:'Containers',Payments:'Payments',SKU_DB:'SKU_DB','Not in Invoice':'NII',Report:'Report'},dt=v=>v instanceof Date?new Date(v.getTime()+432e5).toISOString().slice(0,10):v,done=[];
+ try{msg('reading Excel… this can take a minute');await new Promise(r=>setTimeout(r,50));
+  const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true,cellHTML:false,cellText:false,sheets:[...Object.keys(map),'Settings']}),all={};
+  for(const sn in map){const ws=wb.Sheets[sn];if(!ws||!ws['!ref'])continue;const n=map[sn],end=XLSX.utils.decode_range(ws['!ref']).e.r,ar=[];
+   for(let r=1;r<=end;r++){const o={},ov={};for(const c of COLS[n]){const z=ws[c.k+(r+1)];if(!z||z.v==null||z.v===''||z.t==='e')continue;const v=dt(z.v);if(!c.c)o[c.k]=v;else if(z.f===undefined&&['Receiving','Containers','Report'].includes(n))ov[c.k]=v}
+    if(KEYS[n].some(k=>!ek(o[k]))){if(Object.keys(ov).length)o.ov=ov;ar.push(o)}}
+   if(ar.length)all[n]=ar}
+  /* Settings sheet: suppliers, purchase plan, goods taken, lists and parameters */
+  const st=wb.Sheets.Settings,sets={};
+  if(st&&st['!ref']){const end=XLSX.utils.decode_range(st['!ref']).e.r+1,v=a=>{const z=st[a];return!z||z.v==null||z.t==='e'?'':typeof z.v==='string'?z.v.trim():dt(z.v)};
+   const tab=(cols,keys,from)=>{const o=[];for(let r=from;r<=end;r++){const x={};cols.forEach((c,i)=>{const q=v(c+r);if(q!=='')x[keys[i]]=q});if(x.A!=null)o.push(x)}return o};
+   if(v('I1')==='Supplier ID'){const t=tab(['I','J'],'AB',2).filter(x=>x.B);if(t.length)all.Sup=t}
+   if(v('R1')==='Brand'){const t=tab('R S T U V W X Y Z AA AB AC AD'.split(' '),'ABCDEFGHIJKLM',2);if(t.length)all.Plan=t}
+   if(v('AF2')==='Months'){const t=tab('AF AG AH AI AJ AK'.split(' '),'ABCDEF',3);if(t.length)all.Taken=t}
+   for(const[k,c,h]of[['goods','D','Goods'],['ship','E','Shipment'],['pay','F','Payment'],['cur','G','Currenc'],['log','P','Logistic']])if(String(v(c+1)).startsWith(h)){const L=[];for(let r=2;r<=end;r++)if(v(c+r)!=='')L.push(v(c+r));if(L.length)sets[k]=L}
+   if(v('A2')==='Company name'){const P={...DB.Settings.params};['name','cur','fx','supDays','logDays','asOf','soon','tol'].forEach((k,i)=>{const a='B'+(i+2);if(k==='asOf')P.asOf=st[a]&&!st[a].f?v(a):'';else if(v(a)!=='')P[k]=v(a)});sets.params=P}}
+  /* keep row colours set in the app on the Report page */
+  for(const r of all.Report||[]){const o=DB.Report.find(o=>o.H&&lc(o.E)===lc(r.E)&&N(o.B)===N(r.B));if(o&&!r.H)r.H=o.H}
+  const names=Object.keys(all);if(!names.length)return msg('⚠ No matching sheets with data found in this file');
+  const m=modal(`<h2 style="margin-top:0">Replace app data?</h2><p>These sheets will be <b>replaced</b> for everyone. A backup file of the current data is downloaded first.${Object.keys(sets).length?' Parameters and lists on the Settings sheet are updated too.':''}</p>${tbl(['Sheet','Rows now','Rows in file'],names.map(n=>[TITLE[n]||n,DB[n].length,all[n].length]))}<div class="bar"><button class="pri" id="ok">Back up and replace</button><button id="no2">Cancel</button></div>`);
+  m.querySelector('#no2').onclick=()=>{m.close();msg('import cancelled')};
+  m.querySelector('#ok').onclick=async()=>{m.close();IMPORTING=true;let err='';
+   try{await out('backup-'+Date.now()+'.json',JSON.stringify(Object.fromEntries(SH.map(n=>[n,DB[n].map(r=>({id:r.id,...raw(r)}))]))));
+    for(const n of names){msg('importing '+(TITLE[n]||n)+'…');if(!await bulkSend(n,all[n])){err=$('#st').textContent+' (stopped at '+(TITLE[n]||n)+'; finished: '+(done.join(', ')||'none')+')';break}done.push(TITLE[n]||n)}
+    if(!err){for(const[k,val]of Object.entries(sets))await dbSet(k,val)}ready(await fetchAll());keep();UNDO=[];calc();lists();route()}catch(x){err='⚠ import failed: '+x.message}
+   IMPORTING=false;msg(err||'imported: '+done.join(', '));if(err)alert(err)}
+ }catch(x){msg('⚠ import failed: '+x.message);alert('Import failed: '+x.message)}};
+/* ---------- v2: UI helpers, orders, owner dashboard ---------- */
+function toast(t){let e=document.getElementById('ts');if(!e){e=document.createElement('div');e.id='ts';document.body.append(e)}e.textContent=t;e.className='on';clearTimeout(e.t);e.t=setTimeout(()=>e.className='',2400)}
+function modal(h){document.getElementById('md')?.remove();const d=document.createElement('div');d.id='md';d.innerHTML=`<div>${h}</div>`;document.body.append(d);const c=d.firstChild;c.close=()=>d.remove();d.onmousedown=e=>{if(e.target===d)c.close()};return c}
+addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('md')?.remove()});
+function groups(){const m=new Map();for(const r of DB.Orders){const k=lc(r.A);if(!k)continue;let g=m.get(k);if(!g)m.set(k,g={name:r.A,sup:r.B,cur:r.F,lines:[],qty:0,rec:0,bo:0,amt:0,u:0});g.lines.push(r);g.qty+=N(r.D);g.rec+=N(r.x.G);g.bo+=Math.max(0,N(r.x.I));g.amt+=N(r.x.Q);g.u=Math.max(g.u,N(r.U))}
+ for(const g of m.values())g.st=g.bo===0?'Complete':g.rec>0?'Partly received':'Open';return[...m.values()]}
+function orders(el){el.innerHTML=`<div class="bar">${CAN?'<button class="pri" id="no">+ New order</button>':''}<input id="oq" type="search" placeholder="Find an order or supplier…"><select id="of"><option value="">All statuses</option><option>Open</option><option>Partly received</option><option>Complete</option></select><span class="note">Click an order to track it.</span></div><div id="ot"></div><details style="margin-top:18px" ${JUMP&&JUMP.n==='Orders'?'open':''}><summary><b>All order lines (spreadsheet view)</b></summary><div id="og" style="margin-top:8px"></div></details>`;
+ const draw=()=>{const q=lc($('#oq').value),f=$('#of').value,gs=groups().filter(g=>(!f||g.st===f)&&(!q||lc(g.name+' '+g.sup).includes(q))).sort((a,b)=>b.u-a.u);
+  $('#ot').innerHTML=`<div class="w"><table><thead><tr>${['Order','Supplier','Lines','Ordered','Received','Backorder','Progress','Amount','Status'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${gs.slice(0,150).map(g=>`<tr class="clk" data-o="${esc(g.name)}"><td><b>${esc(g.name)}</b></td><td>${esc(g.sup)}</td><td class="n">${g.lines.length}</td><td class="n">${fmt(g.qty)}</td><td class="n">${fmt(g.rec)}</td><td class="n">${fmt(g.bo)}</td><td><div class="pb"><i style="width:${Math.min(100,g.qty?g.rec/g.qty*100:0)}%"></i></div></td><td class="n">${fmt(Math.round(g.amt))} ${esc(g.cur)}</td><td>${chip(g.st)}</td></tr>`).join('')}</tbody></table></div><p class="note">${gs.length} orders${gs.length>150?' · showing newest 150, use search':''}</p>`;
+  $('#ot').onclick=e=>{const r=e.target.closest('tr[data-o]');if(r)orderDetail(r.dataset.o)}};
+ if($('#no'))$('#no').onclick=()=>newOrder();$('#oq').oninput=draw;$('#of').onchange=draw;draw();const d=el.querySelector('details'),og=$('#og'),show=()=>{if(d.open&&!og.firstChild)grid('Orders',og)};d.ontoggle=show;show()}
+function orderDetail(name){const g=groups().find(x=>lc(x.name)===lc(name));if(!g)return;const ks=g.lines.map(r=>lc(r.x.O)+'   |'),sh=DB.Loading.filter(r=>{const b=lc(r.B);return ks.some(k=>b.startsWith(k))});
+ const m=modal(`<div class="bar"><h2 style="margin:0;border:0">${esc(g.name)}</h2>${chip(g.st)}<span class="note">${esc(g.sup)} · ${g.lines.length} lines · ${fmt(g.qty)} units · ${fmt(Math.round(g.amt))} ${esc(g.cur)}</span><span style="flex:1"></span>${CAN?'<button class="pri" id="oa">+ Add lines</button>':''}<button id="oc">Close</button></div>
+ <h2>Lines</h2>${tbl(['SKU','Brand','Size','Ordered','Received','Backorder','Unit price','Status'],g.lines.map(r=>[r.C,r.x.M,r.x.N,N(r.D),r.x.G,r.x.I,N(r.E),r.x.P]))}
+ <h2>Shipments (${sh.length})</h2>${sh.length?tbl(['Container / truck','SKU','Loaded','Received','Status','Loaded date'],sh.map(r=>[r.C,String(r.B).split('   |')[0],N(r.F),N(r.J),r.x.Q,r.x.M])):'<p class="note">Nothing loaded yet for this order.</p>'}`);
+ m.querySelector('#oc').onclick=m.close;if(m.querySelector('#oa'))m.querySelector('#oa').onclick=()=>{m.close();newOrder(g.name)}}
+let NEWEX='';function newOrder(ex){NEWEX=ex||'';location.hash='new-order'}
+function newOrderPage(el){const ex=NEWEX,g=ex?groups().find(x=>lc(x.name)===lc(ex)):null,sk=new Map(DB.SKU_DB.filter(r=>r.x.A).map(r=>[lc(r.x.A),r])),L=[];
+ const m=el;m.close=()=>{location.hash='orders'};el.innerHTML=(`<div class="bar"><button onclick="location.hash='orders'">← Back to orders</button></div><h2 style="margin-top:0;border:0">${ex?'Add lines to order':'New order'}</h2><div class="f"><div><label>Order name / reference (type a new one)</label><input id="nn" value="${esc(ex||'')}" ${ex?'readonly':''} placeholder="e.g. Didar 05-27"></div><div><label>Supplier</label><input id="ns" list="dl-sup" value="${esc(g?.sup||'')}" placeholder="start typing…"></div><div><label>Currency</label><select id="nc">${opts(DB.Settings.cur,g?.cur||DB.Settings.cur[0])}</select></div></div>
+ <h2>Paste from Excel <span class="note" style="text-transform:none;letter-spacing:0">3 columns: SKU · Quantity · Unit price (tab-separated, or comma-separated)</span></h2><textarea id="np" rows="4" style="width:100%" placeholder="Paste copied Excel cells here…"></textarea>
+ <div class="bar" style="margin-top:8px"><button id="na" class="pri">Add pasted SKU lines</button><button id="n1">+ 1 row</button><button id="n10">+ 10 blank rows</button><button id="nx">Clear all lines</button></div><div id="nl"></div><p id="nsum" style="margin:10px 0"></p><div class="bar"><button id="nsv" class="pri">Save order</button><button id="ncan">Cancel</button><b id="ne" class="neg"></b></div>`);
+ const I=s=>m.querySelector(s),blank=l=>!(l.sku.trim()||String(l.q).trim()||String(l.p).trim()),hint=s=>s?[s.B,s.D,s.C,s.E].filter(Boolean).join(' · '):'';
+ const chk=l=>{if(blank(l))return{e:'',v:0};const k=lc(l.sku.trim()),q=String(l.q).trim(),p=String(l.p).trim();let e='';
+  if(!k)e='SKU missing';else if(!sk.has(k)){const c=[...sk.values()].filter(r=>lc(r.x.A).includes(k));e='Not in SKU catalogue'+(c.length===1?' — did you mean “'+c[0].x.A+'”?':'')}
+  else if(L.some(o=>o!==l&&lc(o.sku.trim())===k))e='Duplicate SKU in this order';else if(g&&g.lines.some(r=>lc(r.C)===k))e='SKU already in this order';
+  if(!e&&!/^[1-9]\d*$/.test(q))e='Quantity must be a whole number above 0';if(!e&&(p===''||isNaN(+p)||+p<0))e='Unit price must be a number, 0 or more';
+  return{e,v:/^\d+$/.test(q)&&p!==''&&!isNaN(+p)?+q*+p:0}};
+ const row=(l,i)=>{const c=chk(l);return`<tr><td>${i+1}</td><td><input data-i="${i}" data-f="sku" list="dl-sku" value="${esc(l.sku)}" style="min-width:290px"></td><td><input data-i="${i}" data-f="q" inputmode="numeric" value="${esc(l.q)}" style="width:80px"></td><td><input data-i="${i}" data-f="p" inputmode="decimal" value="${esc(l.p)}" style="width:90px"></td><td data-h="${i}" class="note">${esc(hint(sk.get(lc(l.sku.trim()))))}</td><td data-v="${i}" class="n">${c.v?fmt(c.v):''}</td><td data-e="${i}" class="neg">${esc(c.e)}</td><td><button data-x="${i}">✕</button></td></tr>`};
+ const sum=()=>{const act=L.filter(l=>!blank(l)),bad=act.filter(l=>chk(l).e).length;I('#nsum').innerHTML=`<b>${act.length}</b> lines · <b>${fmt(act.reduce((a,l)=>a+(/^\d+$/.test(String(l.q).trim())?+l.q:0),0))}</b> units · order value <b>${fmt(Math.round(L.reduce((a,l)=>a+chk(l).v,0)*100)/100)} ${esc(I('#nc').value)}</b> · <span class="${bad?'neg':''}">${bad} line(s) need fixing</span>`};
+ const render=()=>{I('#nl').innerHTML=L.length?`<div class="w" style="max-height:55vh;margin-top:8px"><table><thead><tr><th>#</th><th>SKU (exact code)</th><th>Qty</th><th>Unit price</th><th>Brand · Size · Pattern · Type</th><th>Value</th><th>Check</th><th></th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div>`:'<p class="note">No lines yet. Paste from Excel above, or add rows.</p>';sum()};
+ const upd=()=>{L.forEach((l,i)=>{const c=chk(l),q=x=>I(`[data-${x}="${i}"]`);q('h').textContent=hint(sk.get(lc(l.sku.trim())));q('v').textContent=c.v?fmt(c.v):'';q('e').textContent=c.e});sum()};
+ const parse=t=>t.split(/\r?\n/).filter(s=>s.trim()).map(s=>s.split(s.includes('\t')?'\t':',').map(x=>x.trim().replace(/^"|"$/g,''))).map(a=>({sku:a[0]||'',q:(a[1]||'').replace(/[\s,]/g,''),p:(a[2]||'').replace(/\s/g,'').replace(/,(?=\d{1,2}$)/,'.').replace(/,/g,'')})).filter((l,i)=>!(i===0&&/sku|code|item/i.test(l.sku)&&isNaN(+l.q)));
+ I('#na').onclick=()=>{const a=parse(I('#np').value);if(!a.length)return;L.push(...a);I('#np').value='';render()};I('#n1').onclick=()=>{L.push({sku:'',q:'',p:''});render()};I('#n10').onclick=()=>{for(let i=0;i<10;i++)L.push({sku:'',q:'',p:''});render()};I('#nx').onclick=()=>{L.length=0;render()};I('#ncan').onclick=m.close;I('#nc').onchange=sum;
+ I('#nl').oninput=e=>{const t=e.target;if(t.dataset.f){L[+t.dataset.i][t.dataset.f]=t.value;upd()}};I('#nl').onclick=e=>{const b=e.target.closest('[data-x]');if(b){L.splice(+b.dataset.x,1);render()}};
+ I('#nsv').onclick=async()=>{const name=I('#nn').value.trim(),sp=DB.Sup.find(r=>lc(r.B)===lc(I('#ns').value.trim())),lines=L.filter(l=>!blank(l)),bad=lines.filter(l=>chk(l).e).length;let err='';
+  if(!name)err='Enter an order name.';else if(!ex&&DB.Orders.some(r=>lc(r.A)===lc(name)))err='This order name already exists. Use another name, or open the order and add lines.';else if(!sp)err='Pick the supplier from the list.';else if(!lines.length)err='Add at least one SKU line.';else if(bad)err=bad+' line(s) are invalid. Fix or remove them, then save. Nothing was saved.';
+  if(err){I('#ne').textContent=err;return}I('#ne').textContent='';I('#nsv').disabled=true;let u=Math.max(0,...DB.Orders.map(r=>N(r.U)));const cur=I('#nc').value;
+  const{data,error}=await sb.from('sc_rows').insert(lines.map(l=>({sheet:'Orders',data:{A:name,B:sp.B,C:sk.get(lc(l.sku.trim())).x.A,D:+l.q,E:+l.p,F:cur,U:++u}}))).select('id,data');
+  if(error){I('#nsv').disabled=false;I('#ne').textContent='Not saved: '+error.message;return}
+  data.forEach(d=>{if(!DB.Orders.some(x=>x.id===d.id))DB.Orders.push({id:d.id,...d.data})});calc();toast('Order “'+name+'” saved · '+lines.length+' lines');location.hash='orders';setTimeout(()=>orderDetail(name),80)};
+ render()}
+function chart(mon){const mx=Math.max(1,...mon.flatMap(r=>[r[1],r[2]])),w=50;return`<svg viewBox="0 0 600 168" width="100%" role="img" aria-label="Planned versus taken per month">${mon.map((r,i)=>{const x=i*w+5,a=r[1]/mx*125,b=r[2]/mx*125;return`<rect x="${x}" y="${135-a}" width="19" height="${a}" rx="2" fill="var(--ln)"/><rect x="${x+21}" y="${135-b}" width="19" height="${b}" rx="2" fill="var(--ac)"/><text x="${x+20}" y="153" font-size="10" text-anchor="middle" fill="var(--mu)">${r[0].slice(0,3)}</text>`}).join('')}</svg><div class="note">Grey = planned, orange = taken (units)</div>`}
+function owner(o){const O=DB.Orders,C=DB.Containers,gs=groups().filter(g=>g.st!=='Complete'),curs=[...new Set(O.map(r=>r.F).filter(Boolean))],ld=q=>DB.Loading.filter(r=>r.x.Q===q).reduce((a,r)=>a+N(r.F),0),
+ bo=c=>O.filter(r=>r.F===c).reduce((a,r)=>a+Math.max(0,N(r.x.S)),0),sm=a=>a.reduce((x,r)=>x+N(r),0);
+ const ordU=sm(O.map(r=>r.D)),rec=sm(O.map(r=>r.x.G)),st=[['Ordered',ordU],['Received at supplier',rec],['Loaded',ld('Loaded')],['En route',ld('Enroute')],['In customs',ld('In Custom')],['Arrived',ld('In Kokand')]],mx=Math.max(1,...st.map(x=>x[1]));
+ const cu=C.filter(r=>r.x.K==='In Custom'&&N(r.x.L)>20),er=C.filter(r=>r.x.K==='Enroute'&&N(r.x.L)>20),more=O.filter(r=>r.x.P==='Received More').length,diff=DB.SKU_DB.filter(r=>r.x.A&&N(r.x.S)!==0).length,np=DB.Report.filter(r=>lc(r.D)==='not paid').length;
+ const at=[[cu.length+er.length,'trucks in customs or en route over 20 days ('+cu.length+' customs · '+er.length+' en route)','containers'],[np,'payment lines not paid yet','report'],[more,'order lines received more than ordered','orders'],[diff,'SKUs where received ≠ expected','sku-db'],[emptyRows().length,'empty rows found in the sheets (Settings → Remove empty rows)','settings'],[DB.Receiving.filter(r=>r.D&&!r.x.B).length,'receipt lines whose Order SKU is not found in Orders','receiving'],[DB.Loading.filter(r=>r.B&&!r.x.A).length,'loading lines whose SKU is not found in Receiving','loading'],[DB.Loading.filter(r=>r.C&&!r.x.Q).length,'loading lines whose container is not in Containers','containers']].filter(a=>a[0]);
+ const K=[['Open orders',gs.length,'orders','orders'],['Still to receive',curs.filter(c=>Math.round(bo(c))>0).map(c=>fmt(Math.round(bo(c)))+' '+c.trim()).join(' · ')||'0','value of open backorders','orders'],['On the way',fmt(ld('Loaded')+ld('Enroute')+ld('In Custom')),'units loaded, en route or in customs','containers'],['Trucks',o.cnt('Enroute')+' en route · '+o.cnt('In Custom')+' customs','arrived: '+o.cnt('In Kokand'),'containers'],['Payments due',fmt(o.due('USD'))+' USD · '+fmt(o.due('RMB'))+' RMB',o.ready+' trucks ready to pay','report'],['Suppliers with backorders',o.sup.size,'see Backorder and Balance tabs','backorder']];
+ return`<div class="bar"><h2 style="margin:0;border:0;flex:1">Overview</h2>${CAN?'<button class="pri" onclick="newOrder()">+ New order</button>':''}</div><div class="kp">${K.map(k=>`<a class="k" href="#${k[3]}"><span>${k[0]}</span><b class="${String(k[1]).length>9?'s':''}">${esc(fmt(k[1]))}</b><em>${esc(k[2])}</em></a>`).join('')}</div>
+ <div class="g2"><div><h2>Goods pipeline (units)</h2>${st.map(s=>`<div class="pl"><span>${s[0]}</span><div class="pb"><i style="width:${s[1]/mx*100}%"></i></div><b>${fmt(s[1])}</b></div>`).join('')}</div>
+ <div><h2>Needs attention</h2>${at.length?at.map(a=>`<a class="at" href="#${a[2]}"><b>${fmt(a[0])}</b> ${a[1]}</a>`).join(''):'<p class="note">Nothing needs attention.</p>'}</div></div>`}
+function withNew(el,n,label,hash){el.innerHTML=(CAN?`<div class="bar"><button class="pri" onclick="location.hash='${hash}'">${label}</button><span class="note">Newest first. Scroll for all rows.</span></div>`:'')+'<div id="gh"></div>';grid(n,$('#gh'))}
+function newReceipt(el){const open=()=>DB.Orders.filter(r=>N(r.x.I)>0&&r.x.O),Q={},F={s:'',z:'',b:'',o:'',q:''};
+ el.innerHTML=`<div class="bar"><button onclick="location.hash='receiving'">← Back to receiving</button></div><h2 style="margin-top:0">New receipt</h2><p class="note">Choose from the open backorder, type the quantity received for each line, and save. Every line is written to Receiving and linked to its order.</p>
+ <div class="f"><div><label>PI number (required)</label><input id="rp" list="dl-pi" placeholder="e.g. PI-2026-117"></div><div><label>Cost or discount per unit (optional)</label><input id="rc" inputmode="decimal"></div><div><label>Comment (optional)</label><input id="rm"></div></div>
+ <h2>Available backorder</h2><div class="bar"><select id="fs"></select><select id="fz"></select><select id="fb"></select><select id="fo"></select><input id="fq" type="search" placeholder="Search SKU…"></div><div id="rl"></div><p id="rsum" style="margin:10px 0"></p><div class="bar"><button id="rsv" class="pri">Save receipt</button><button onclick="location.hash='receiving'">Cancel</button><b id="re" class="neg"></b></div>`;
+ const sel=(id,all,v,cur)=>{$(id).innerHTML=`<option value="">${all}</option>`+v.map(([x,c])=>`<option value="${esc(x)}" ${x===cur?'selected':''}>${esc(x)} (${c})</option>`).join('')},
+ cnt=a=>[...a.reduce((m,x)=>m.set(x,(m.get(x)||0)+1),new Map())].sort((a,b)=>String(a[0]).localeCompare(b[0])),
+ flt=k=>open().filter(r=>(k==='s'||!F.s||r.B===F.s)&&(k==='z'||!F.z||r.x.N===F.z)&&(k==='b'||!F.b||r.x.M===F.b)&&(k==='o'||!F.o||r.A===F.o)&&(!F.q||lc(r.C).includes(lc(F.q)))),
+ ok=v=>/^[1-9]\d*$/.test(v);
+ const sum=()=>{const M=new Map(open().map(r=>[r.x.O,r])),en=Object.entries(Q).filter(([k])=>M.has(k));let u=0,a=0,over=0,bad=0;for(const[k,v]of en){if(!ok(v)){bad++;continue}u+=+v;a+=+v*N(M.get(k).E);if(+v>N(M.get(k).x.I))over++}
+  $('#rsum').innerHTML=`<b>${en.length}</b> lines · <b>${fmt(u)}</b> units · value <b>${fmt(Math.round(a*100)/100)}</b>${over?` · <span class="neg">${over} line(s) exceed the backorder (will show as “Received More”)</span>`:''}${bad?` · <span class="neg">${bad} invalid quantity</span>`:''}`;document.querySelectorAll('#rl input[data-k]').forEach(i=>i.style.outline=i.value.trim()===''||ok(i.value.trim())?'':'2px solid var(--bad)')};
+ const draw=()=>{sel('#fs','All suppliers',cnt(flt('s').map(r=>r.B)),F.s);sel('#fz','All sizes',cnt(flt('z').map(r=>r.x.N)),F.z);sel('#fb','All brands',cnt(flt('b').map(r=>r.x.M)),F.b);sel('#fo','All orders',cnt(flt('o').map(r=>r.A)),F.o);
+  const L=flt('');$('#rl').innerHTML=`<div class="w" style="max-height:50vh"><table><thead><tr><th>Order</th><th>Size</th><th>SKU</th><th>Backorder</th><th>Receive qty</th><th></th><th>Brand</th><th>Supplier</th><th>Price</th></tr></thead><tbody>${L.slice(0,300).map(r=>`<tr><td>${esc(r.A)}</td><td>${esc(r.x.N)}</td><td>${esc(r.C)}</td><td class="n">${fmt(r.x.I)}</td><td><input data-k="${esc(r.x.O)}" inputmode="numeric" value="${esc(Q[r.x.O]??'')}" style="width:90px"></td><td><button data-all="${esc(r.x.O)}" data-v="${r.x.I}">all</button></td><td>${esc(r.x.M)}</td><td>${esc(r.B)}</td><td class="n">${fmt(N(r.E))} ${esc(r.F)}</td></tr>`).join('')}</tbody></table></div><p class="note">${L.length} open backorder lines${L.length>300?' · showing 300, narrow the filters':''}</p>`;sum()};
+ [['#fs','s'],['#fz','z'],['#fb','b'],['#fo','o']].forEach(([id,k])=>$(id).onchange=e=>{F[k]=e.target.value;draw()});$('#fq').oninput=e=>{F.q=e.target.value;draw();$('#fq').focus()};
+ $('#rl').oninput=e=>{const k=e.target.dataset.k;if(k){const v=e.target.value.trim();v===''?delete Q[k]:Q[k]=v;sum()}};
+ $('#rl').onclick=e=>{const b=e.target.closest('[data-all]');if(b){Q[b.dataset.all]=b.dataset.v;b.closest('tr').querySelector('input').value=b.dataset.v;sum()}};
+ $('#rsv').onclick=async()=>{const pi=$('#rp').value.trim(),M=new Map(open().map(r=>[r.x.O,r])),en=Object.entries(Q),cd=$('#rc').value.trim(),cm=$('#rm').value.trim();let err='';
+  if(!pi)err='Enter the PI number.';else if(!en.length)err='Enter a received quantity on at least one line.';else if(en.some(([k,v])=>!ok(v)||!M.has(k)))err='Quantities must be whole numbers above 0 (see red fields). Nothing was saved.';else if(cd!==''&&isNaN(+cd))err='Cost or discount must be a number.';
+  if(err){$('#re').textContent=err;return}$('#rsv').disabled=true;let a=Math.max(0,...DB.Receiving.map(r=>N(r.A)));
+  const{data,error}=await sb.from('sc_rows').insert(en.map(([k,v])=>({sheet:'Receiving',data:{A:++a,D:k,F:+v,K:pi,...(cd!==''?{L:+cd}:{}),...(cm?{M:cm}:{})}}))).select('id,data');
+  if(error){$('#rsv').disabled=false;$('#re').textContent='Not saved: '+error.message;return}data.forEach(d=>{if(!DB.Receiving.some(x=>x.id===d.id))DB.Receiving.push({id:d.id,...d.data})});calc();toast('Receipt saved · '+en.length+' lines');location.hash='receiving'};
+ draw()}
+/* ---------- v4: filters, paste, find & replace helpers ---------- */
+let JUMP=null;
+const pf=v=>{const alts=String(v).split('|').map(a=>a.trim()).filter(a=>a!=='');return x=>{const s=lc(x),n=+x;return alts.some(a=>{const m=a.match(/^(>=|<=|<>|!=|>|<|=)\s*(.*)$/);if(!m)return a==='!'?s!=='':s.includes(lc(a));const o=m[1],t=m[2],tl=lc(t);if(t==='')return o==='='?s==='':o==='<>'||o==='!='?s!=='':true;const num=!isNaN(+t)&&x!==''&&x!=null&&!isNaN(n),cmp=num?(n>+t)-(n<+t):(s>tl)-(s<tl);return o==='='?(num?n===+t:s===tl):(o==='<>'||o==='!=')?(num?n!==+t:s!==tl):o==='>'?cmp>0:o==='>='?cmp>=0:o==='<'?cmp<0:cmp<=0})}};
+const pd=v=>{v=String(v).trim();let m;if(/^\d{4}-\d{2}-\d{2}/.test(v))return v.slice(0,10);if(m=v.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/))return`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;const t=Date.parse(v);return isNaN(t)?v:new Date(t+432e5).toISOString().slice(0,10)};
+const cv=(c,raw)=>{const v=String(raw??'').trim();if(v==='')return'';if(c.t==='n'){const x=v.replace(/[\s\u00a0]/g,'').replace(/,(?=\d{3}(\D|$))/g,'').replace(',','.');return isNaN(+x)||x===''?v:+x}return c.t==='d'?pd(v):v};
+async function dbPatchMany(L){let done=0,err=null;for(let i=0;i<L.length;i+=15){await Promise.all(L.slice(i,i+15).map(async([r,p])=>{const{error}=await sb.rpc('patch_row',{p_id:r.id,p_patch:p});if(error)err=error;done++}));msg('saving '+done+'/'+L.length+' rows…')}msg(err?'⚠ some rows not saved: '+err.message:'saved '+L.length+' rows')}
+const KEYS={Orders:['C'],Receiving:['D'],Loading:['B'],Containers:['B'],Payments:['B'],SKU_DB:['B'],NII:['E'],Report:['B','E','F','G']},ek=v=>v==null||v===0||String(v).trim()==='';
+function emptyRows(){const o=[];for(const n in KEYS)DB[n].forEach(r=>{if(!KEYS[n].some(k=>!ek(r[k])))o.push([n,r])});return o}
+async function cleanEmpty(){const L=emptyRows();for(let i=0;i<L.length;i+=150){const{error}=await sb.from('sc_rows').delete().in('id',L.slice(i,i+150).map(x=>x[1].id));if(error)return msg('⚠ '+error.message);msg('deleted '+Math.min(i+150,L.length)+'/'+L.length)}for(const[n,r]of L){const k=DB[n].indexOf(r);if(k>=0)DB[n].splice(k,1)}calc();route();toast('Removed '+L.length+' empty rows')}
+function jump(n,i){JUMP={n,i};document.getElementById('md')?.remove();const h=(TABS.find(t=>t[2]===n)||['settings'])[0];if(location.hash==='#'+h)route();else location.hash=h}
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='h'&&CUR?._n&&CAN){e.preventDefault();findReplace(CUR._n)}});
+function pasteRows(n){const cols=COLS[n],m=modal(`<h2 style="margin-top:0;border:0">Paste rows from Excel · ${esc(TITLE[n]||n)}</h2><p class="note">Copy cells in Excel using the <b>same columns as this sheet, left to right</b>. Values under formula columns are ignored. Dates: dd.mm.yyyy, dd/mm/yyyy or yyyy-mm-dd.</p><div class="note"><b>${cols.map(c=>esc(c.h)+(c.c?' (formula)':'')).join(' · ')}</b></div><textarea id="px" rows="8" style="width:100%;margin-top:8px" placeholder="Paste here…"></textarea><div class="bar" style="margin-top:8px"><button id="pg" class="pri">Add rows</button><button id="pc">Cancel</button><span id="pm" class="note"></span></div>`);
+ m.querySelector('#pc').onclick=m.close;m.querySelector('#px').oninput=e=>{m.querySelector('#pm').textContent=e.target.value.split(/\r?\n/).filter(x=>x.trim()).length+' rows'};
+ m.querySelector('#pg').onclick=async()=>{const L=m.querySelector('#px').value.replace(/\r/g,'').split('\n').filter(x=>x.trim());if(!L.length)return;let a=AUTO[n]?Math.max(0,...DB[n].map(x=>N(x[AUTO[n]]))):0;
+  const R=L.map(l=>{const T=l.split('\t'),d={};cols.forEach((c,j)=>{if(c.c)return;const v=cv(c,T[j]);if(v!=='')d[c.k]=v});if(AUTO[n]&&d[AUTO[n]]==null)d[AUTO[n]]=++a;return{sheet:n,data:d}}).filter(x=>Object.keys(x.data).length);
+  m.querySelector('#pg').disabled=true;for(let i=0;i<R.length;i+=400){const{data,error}=await sb.from('sc_rows').insert(R.slice(i,i+400)).select('id,data');if(error){m.querySelector('#pm').textContent='⚠ '+error.message;return}data.forEach(d=>{if(!DB[n].some(x=>x.id===d.id))DB[n].push({id:d.id,...d.data})})}
+  recalc();m.close();route();toast(R.length+' rows added')}}
+function findReplace(n0){const m=modal(`<h2 style="margin-top:0;border:0">Find &amp; replace</h2><div class="f"><div><label>Find</label><input id="fx"></div><div><label>Replace with</label><input id="fy"></div><div><label>Where</label><select id="fw"><option value="${n0}">This sheet: ${esc(TITLE[n0]||n0)}</option><option value="*">All sheets</option></select></div><div><label>Column</label><select id="fc"></select></div></div><div class="bar" style="margin-top:8px"><label><input type="checkbox" id="fm"> Match case</label><label><input type="checkbox" id="fe"> Whole cell only</label><button id="ff" class="pri">Find all</button><button id="fr">Replace all</button><button id="fz">Close</button></div><p class="note">Only input cells are searched and changed; formula cells keep their formulas. Changes are saved for everyone and logged in History.</p><div id="fo"></div>`),I=s=>m.querySelector(s);let res=[];
+ const cols=()=>{const w=I('#fw').value;I('#fc').innerHTML='<option value="">All columns</option>'+(w==='*'?'':COLS[w].filter(c=>!c.c).map(c=>`<option value="${c.k}">${esc(c.h)}</option>`).join(''))};
+ const scan=()=>{const f=I('#fx').value,mc=I('#fm').checked,we=I('#fe').checked,w=I('#fw').value,ck=I('#fc').value,o=[],fl=mc?f:lc(f);if(f==='')return o;for(const n of(w==='*'?SH:[w])){const cs=COLS[n].filter(c=>!c.c&&(!ck||c.k===ck));rows(n).forEach((r,i)=>{for(const c of cs){const v=r[c.k];if(v==null||v==='')continue;const s=String(v),t=mc?s:lc(s);if(we?t===fl:t.includes(fl))o.push({n,i,r,c,s})}})}return o};
+ const show=()=>{res=scan();I('#fo').innerHTML=`<p><b>${res.length}</b> matching cells</p>`+(res.length?tbl(['Sheet','Row','Column','Value',''],res.slice(0,100).map((h,k)=>[TITLE[h.n]||h.n,h.i+1,h.c.h,h.s.slice(0,70),'Go'])).replace(/<td class="">Go<\/td>/g,'<td><button data-g>Go</button></td>'):'')+(res.length>100?'<p class="note">Showing the first 100 matches.</p>':'');I('#fo').querySelectorAll('button[data-g]').forEach((b,k)=>b.onclick=()=>jump(res[k].n,res[k].i))};
+ I('#fw').onchange=()=>{cols();show()};I('#ff').onclick=show;I('#fx').oninput=show;I('#fm').onchange=show;I('#fe').onchange=show;I('#fz').onclick=m.close;cols();I('#fx').focus();
+ I('#fr').onclick=async function(){show();if(!res.length)return;if(!this.dataset.ok){this.dataset.ok=1;this.textContent='Click again: replace '+res.length+' cells';setTimeout(()=>{this.dataset.ok='';this.textContent='Replace all'},4000);return}
+  const f=I('#fx').value,rp=I('#fy').value,mc=I('#fm').checked,we=I('#fe').checked,re=new RegExp(f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),mc?'g':'gi'),chg=new Map();
+  for(const h of res){const v=cv(h.c,we?rp:h.s.replace(re,()=>rp));if(v===h.r[h.c.k])continue;if(v==='')delete h.r[h.c.k];else h.r[h.c.k]=v;(chg.get(h.r)||chg.set(h.r,{}).get(h.r))[h.c.k]=v===''?null:v}
+  recalc();m.close();route();toast('Replaced '+res.length+' cells in '+chg.size+' rows');dbPatchMany([...chg])}}
+$('#bo').onclick=async()=>{await sb?.auth.signOut();location.reload()};
+async function team(d){const{data}=await sb.from('sc_members').select('*').order('email');
+ d.innerHTML=`<h2>Team access (admin)</h2><p class="note">Teammates create an account on the sign-in page; then add their email here. Viewer = read-only · Editor = can edit · Admin = can also import Excel and manage the team.</p>${tbl(['Email','Role'],(data||[]).map(m=>[m.email,m.role]))}<div class="bar"><input id="te" type="email" placeholder="teammate@company.com"><select id="tr"><option>editor</option><option>viewer</option><option>admin</option></select><button id="ta" class="pri">Add / update</button><input id="td" type="email" placeholder="email to remove"><button id="tx">Remove</button></div>`;
+ $('#ta').onclick=async()=>{const e=$('#te').value.trim().toLowerCase();if(e){await sb.from('sc_members').upsert({email:e,role:$('#tr').value});team(d)}};$('#tx').onclick=async()=>{const e=$('#td').value.trim().toLowerCase();if(e&&e!==ME){await sb.from('sc_members').delete().eq('email',e);team(d)}}}
+async function history(el){el.innerHTML=`<div class="bar"><b>Change history</b><select id="hs"><option value="">All sheets</option>${[...SH,'Settings'].map(s=>`<option value="${s}">${esc(TITLE[s]||s)}</option>`).join('')}</select><input id="hq" type="search" placeholder="Filter by user, SKU, value…"><span class="note">Logged by the database itself: nothing can be edited without a record.</span></div><div id="hb">loading…</div>`;
+ if(!HIST){const{data,error}=await sb.from('sc_changes').select('*').order('ts',{ascending:false}).limit(2000);if(error){$('#hb').textContent=error.message;return}HIST=data}
+ const cn=(s,k)=>COLS[s]?.find(c=>c.k===k)?.h||k,draw=()=>{const s=$('#hs').value,q=lc($('#hq').value);$('#hb').innerHTML=tbl(['When','User','Sheet','Action','Row','Column','Old','New'],HIST.filter(h=>(!s||h.sheet===s)&&(!q||lc([h.user_email,h.label,h.old_val,h.new_val,h.col].join(' ')).includes(q))).slice(0,500).map(h=>[new Date(h.ts).toLocaleString(),h.user_email,TITLE[h.sheet]||h.sheet,h.action,h.label||'',h.col?cn(h.sheet,h.col):'',(h.old_val??'').slice(0,80),(h.new_val??'').slice(0,80)]))};
+ $('#hs').onchange=draw;$('#hq').oninput=draw;draw()}
+function loginUI(m,out){document.body.classList.add('auth');let L=document.getElementById('lg');
+ if(!L){L=document.createElement('div');L.id='lg';const T='LARGO TYRES GROUP SUPPLY CHAIN. DESIGNED BY BECK. ';L.innerHTML=`<div class="bgt" aria-hidden="true">${[0,1,2,3,4,5,6].map(i=>`<div class="${i%2?'r1':''}" style="--d:${60+i*9}s"><span>${T.repeat(8)}</span></div>`).join('')}</div><div class="lc"><div class="mw"><div class="mk"></div></div><h1>Largo Tyres Group</h1><p class="sb">Supply Chain</p><div id="lb"></div></div><div class="cr">Designed by Beck</div>`;document.body.append(L)}
+ const B=L.querySelector('#lb');B.innerHTML=out?`<p class="lm" id="lm"></p>${out===1?'<button id="lo" class="pri wide">Sign out</button>':''}`:`<label for="le">Email</label><input id="le" type="email" autocomplete="username" placeholder="you@company.com"><label for="lp">Password</label><div class="pw"><input id="lp" type="password" autocomplete="current-password" placeholder="••••••••"><button type="button" id="lt">Show</button></div><p class="lm" id="lm"></p><button id="ls" class="pri wide">Sign in</button><button id="lc2" class="wide ghost">Create account</button>`;
+ const me=B.querySelector('#lm'),say=(t,c)=>{me.className='lm '+(c||'');me.textContent=t};say(m||(out?'':'Welcome back. Sign in with your work email.'),out?'err':'');
+ if(out){const o=B.querySelector('#lo');if(o)o.onclick=async()=>{await sb.auth.signOut();location.reload()};return}
+ const go=async up=>{const a={email:B.querySelector('#le').value.trim(),password:B.querySelector('#lp').value};if(!a.email||!a.password)return say('Enter your email and password.','err');const bs=B.querySelectorAll('button');bs.forEach(x=>x.disabled=true);say(up?'Creating your account…':'Signing in…');
+  const{error}=up?await sb.auth.signUp(a):await sb.auth.signInWithPassword(a);bs.forEach(x=>x.disabled=false);if(error)return say(error.message,'err');if(up)say('Account created. If email confirmation is on, confirm via the email first, then sign in. An admin must then grant you access.','ok');else location.reload()};
+ B.querySelector('#ls').onclick=()=>go(0);B.querySelector('#lc2').onclick=()=>go(1);B.querySelector('#lt').onclick=function(){const p=B.querySelector('#lp');p.type=p.type==='password'?'text':'password';this.textContent=p.type==='password'?'Show':'Hide'};B.addEventListener('keydown',e=>{if(e.key==='Enter')go(0)});B.querySelector('#le').focus()}
+/* ---------- upgrade ---------- */
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const LOCK="It can't be changed",WID=LS('scm-w')||{},FRZ=LS('scm-fz')||{};
+const colW=(n,c)=>{if(WID[n+c.k])return WID[n+c.k];if(n==='Report'&&'EFG'.includes(c.k))return{E:210,F:520,G:380}[c.k];const A=rows(n)||[];let m=c.h.length+2;for(let i=0;i<A.length;i++){const v=val(c,A[i]),l=typeof v==='number'?((Math.round(v*100)/100+'').length*1.3|0):v==null?0:(v+'').length;if(l>m)m=l}return Math.min(420,Math.max(c.t==='d'?130:96,m*8+36))};
+/* freeze panes, column resize, filtered summary */
+function decorate(host,n,cols,ro){const t=host.querySelector('.gw table'),ce=[...t.querySelectorAll('col')],off=ro?0:1;host.dataset.g=n;
+ const def={Containers:'B',Loading:'C',Orders:'C',Receiving:'D',SKU_DB:'A',NII:'E',Payments:'B'}[n]||'';
+ const freeze=()=>{const k=FRZ[n]??def,last=cols.findIndex(c=>c.k===k);let st=document.getElementById('fz-'+n);if(!st){st=document.createElement('style');st.id='fz-'+n;document.head.append(st)}let x=0,css='';
+  if(last>=0)for(let i=0;i<=last+off;i++){const s=`[data-g="${n}"] .gw tr:not(.sp)>:nth-child(${i+1})`;css+=`${s}{position:sticky;left:${x}px;z-index:2}[data-g="${n}"] .gw tbody td:nth-child(${i+1}){background-color:var(--sf)}[data-g="${n}"] .gw thead tr>:nth-child(${i+1}){z-index:4!important}`;x+=parseInt(ce[i].style.width)}
+  st.textContent=x<host.clientWidth*.75||!host.clientWidth?css:''};
+ const bar=host.querySelector('.bar'),s=document.createElement('select');s.style.minWidth='0';s.innerHTML='<option value="">No frozen columns</option>'+cols.map(c=>`<option value="${c.k}">Freeze up to ${esc(c.h)}</option>`).join('');s.value=FRZ[n]??def;s.onchange=e=>{e.stopPropagation();FRZ[n]=s.value;LS('scm-fz',FRZ);freeze()};bar.append(s);
+ if(!ro)bar.insertAdjacentHTML('beforeend','<button data-a="clr">Clear selected</button>');
+ t.querySelectorAll('th[data-s]').forEach((th,i)=>{const h=document.createElement('i');h.className='rz';th.append(h);h.onclick=e=>e.stopPropagation();h.onpointerdown=e=>{e.preventDefault();e.stopPropagation();const col=ce[i+off],x=e.clientX,w=parseInt(col.style.width),tw=parseInt(t.style.width);h.setPointerCapture(e.pointerId);h.onpointermove=m=>{const nw=Math.max(50,w+m.clientX-x);col.style.width=nw+'px';t.style.width=tw+nw-w+'px'};h.onpointerup=()=>{h.onpointermove=null;WID[n+cols[i].k]=parseInt(col.style.width);LS('scm-w',WID);freeze()}}});
+ const sm=document.createElement('div');sm.className='fsum';bar.after(sm);freeze();return sm}
+function summary(sm,n,cols,ix,U){const on=U.q||Object.values(U.f||{}).some(Boolean);sm.hidden=!on;if(!on)return;const A=rows(n),cur=cols.find(c=>/^currency$/i.test(c.h));
+ const out=cols.filter(c=>!/price|^num|number|rate|days|unique|weight|cbm|level/i.test(c.h)).map(c=>{const money=cur&&/amount|total|fee|converted|doubling|extra/i.test(c.h),g={};let any=0;for(const i of ix){const v=val(c,A[i]);if(typeof v!=='number')continue;any=1;const k=money?String(val(cur,A[i])).trim():'';g[k]=(g[k]||0)+v}return any?`<span>${esc(c.h)} <b>${Object.entries(g).map(([k,v])=>fmt(v)+' '+esc(k)).join(' · ')}</b></span>`:''}).join('');
+ sm.innerHTML=`<span>Filtered <b>${fmt(ix.length)} of ${fmt(A.length)}</b></span>${out}`}
+/* container dropdown */
+const contSel=(a,v)=>`<select ${a} data-cont><option value="${esc(v)}">${esc(v)||'choose container…'}</option></select>`;
+const fillCont=e=>{const s=e.target;if(!s.matches?.('select[data-cont]')||s.dataset.full)return;const v=s.value,L=[...new Set(DB.Containers.map(r=>r.B).filter(Boolean).reverse())];if(v&&!L.includes(v))L.unshift(v);s.innerHTML='<option value="">choose container…</option>'+L.map(x=>`<option>${esc(x)}</option>`).join('');s.value=v;s.dataset.full=1};
+addEventListener('focusin',fillCont);addEventListener('mousedown',fillCont,true);
+/* a lone 0 disappears on entry */
+addEventListener('focusin',e=>{const t=e.target;if(t.matches?.('input[inputmode]')&&t.value==='0'){t.value='';t.addEventListener('blur',()=>{if(t.value==='')t.value='0'},{once:true})}});
+addEventListener('input',e=>{const t=e.target,td=t.closest?.('.gw td');if(!td||t.tagName!=='INPUT')return;const c=td.closest('table').querySelectorAll('col')[td.cellIndex],need=Math.min(600,t.value.length*8+24),w=parseInt(c.style.width);if(need>w){c.style.width=need+'px';const tb=td.closest('table');tb.style.width=parseInt(tb.style.width)+need-w+'px'}});
+/* undo */
+const raw=r=>{const{id,x,_n,...d}=r;return d};let SHADOW=new Map(),UNDO=[];
+const snap=()=>{SHADOW=new Map();for(const n of SH)for(const r of DB[n])SHADOW.set(r.id,raw(r))};
+const inverse=(r,p)=>{const o=SHADOW.get(r.id)||{},q={};for(const k in p){q[k]=o[k]??null;if(p[k]==null)delete o[k];else o[k]=p[k]}SHADOW.set(r.id,o);return[r.id,q]};
+const push=u=>{UNDO.push(u);if(UNDO.length>50)UNDO.shift()};
+const _patch=dbPatch,_many=dbPatchMany,_del=dbDel,_add=dbAdd,_soft=soft;
+dbPatch=(r,k,v)=>{push({t:'p',a:[inverse(r,{[k]:v===''?null:v})]});return _patch(r,k,v)};
+dbPatchMany=L=>{push({t:'p',a:L.map(([r,p])=>inverse(r,p))});return _many(L)};
+dbDel=r=>{push({t:'d',n:SH.find(n=>r._n===n)||CUR?._n,id:r.id,d:raw(r)});return _del(r)};
+dbAdd=async(n,d)=>{const before=new Set(DB[n].map(r=>r.id));await _add(n,d);const r=DB[n].find(r=>!before.has(r.id));if(r){SHADOW.set(r.id,raw(r));push({t:'a',n,id:r.id})}};
+soft=()=>{snap();_soft()};
+const byId=id=>{for(const n of SH){const i=DB[n].findIndex(r=>r.id===id);if(i>=0)return[n,i,DB[n][i]]}};
+async function undo(){if(!CAN)return;const u=UNDO.pop();if(!u)return toast('Nothing to undo');
+ if(u.t==='p'){const L=[];for(const[id,p]of u.a){const f=byId(id);if(!f)continue;for(const k in p){if(p[k]==null)delete f[2][k];else f[2][k]=p[k]}inverse(f[2],p);L.push([f[2],p])}await _many(L)}
+ else if(u.t==='a'){const f=byId(u.id);if(f){DB[f[0]].splice(f[1],1);await _del(f[2])}}
+ else{const{data,error}=await sb.from('sc_rows').insert({sheet:u.n,data:u.d}).select('id,data').single();if(error)return msg('⚠ '+error.message);if(!byId(data.id))DB[u.n].push({id:data.id,...data.data});SHADOW.set(data.id,u.d);for(const e of UNDO){if(e.id===u.id)e.id=data.id;e.a?.forEach(a=>{if(a[0]===u.id)a[0]=data.id})}}
+ calc();route();toast('Undone')}
+addEventListener('keydown',e=>{const t=e.target,typing=t.matches?.('input,textarea')&&t.value!==t.defaultValue;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.shiftKey&&!typing){e.preventDefault();document.activeElement?.blur();undo()}
+ else if((e.key==='Delete'||e.key==='Backspace')&&!t.matches?.('input,textarea,select'))CUR?._clr?.()});
+/* fast load: show saved copy at once, refresh in background, fetch pages in parallel */
+const idb=(mode,f)=>new Promise(res=>{try{const o=indexedDB.open('scm',1);o.onupgradeneeded=()=>o.result.createObjectStore('c');o.onerror=()=>res();o.onsuccess=()=>{const q=f(o.result.transaction('c',mode).objectStore('c'));q.onsuccess=()=>res(q.result);q.onerror=()=>res()}}catch(e){res()}});
+const blank=()=>{const d={Settings:{params:{name:'',fx:7.1,asOf:''},goods:[],ship:[],pay:[],cur:[],log:[]},Balance:{sel:''},Dash:{brand:'',loc:'In Custom'}};SH.forEach(n=>d[n]=[]);return d};
+async function fetchAll(){const d=blank(),q=a=>sb.from('sc_rows').select('id,sheet,data',a?undefined:{count:'exact'}).order('id').range(a,a+999);
+ const first=await q(0);if(first.error)throw first.error;const pages=[first];for(let a=1000;a<first.count;a+=6000){const got=await Promise.all([0,1,2,3,4,5].map(i=>a+i*1000).filter(x=>x<first.count).map(q));pages.push(...got);msg('loading '+Math.min(a+6000,first.count)+' rows…')}
+ for(const p of pages){if(p.error)throw p.error;for(const r of p.data)(d[r.sheet]??=[]).push({id:r.id,...r.data})}
+ const{data:st}=await sb.from('sc_settings').select('*');for(const s of st||[])d.Settings[s.key]=s.value;return d}
+const ready=d=>{DB=d;Object.assign(DB,LS('scm-ui')||{});DB.Dash.brand||=DB.Plan[0]?.A||'';DB.Balance.sel||=DB.Sup[0]?.B||'';snap()};
+const keep=()=>idb('readwrite',s=>{const c={Settings:DB.Settings};SH.forEach(n=>c[n]=DB[n].map(r=>({id:r.id,...raw(r)})));return s.put(c,ME)});
+loadAll=async()=>{const c=await idb('readonly',s=>s.get(ME));if(c?.Orders?.length){ready({...blank(),...c});fetchAll().then(d=>{ready(d);keep();soft();msg('up to date · '+ROLE)}).catch(e=>msg('⚠ showing saved copy: '+e.message))}else{ready(await fetchAll());keep()}};
+addEventListener('click',e=>{if(e.target.id==='bo')idb('readwrite',s=>s.clear())},true);
+/* ---------- order editing with admin approval ---------- */
+const lk=n=>n==='Orders'&&ROLE!=='admin';
+const NAMES={A:'Order',B:'Supplier',C:'SKU',D:'Order QTY',E:'Unit price',F:'Currency',J:'Cancelled QTY',K:'Reason'};
+const chgRows=c=>[...(c.updates||[]).flatMap(u=>Object.keys(u.new).map(k=>[u.sku,NAMES[k]||k,u.old[k]??'',u.new[k]??''])),...(c.adds||[]).map(a=>[a.C,'New line','',`${a.D} × ${a.E}`])];
+const _od=orderDetail;orderDetail=name=>{_od(name);const g=groups().find(x=>lc(x.name)===lc(name)),a=$('#oa');if(!a)return;if(!g)return;const b=document.createElement('button');b.className='pri';b.textContent='Edit order';a.replaceWith(b);b.onclick=()=>editOrder(g)};
+function editOrder(g){const sk=new Map(DB.SKU_DB.filter(r=>r.x.A).map(r=>[lc(r.x.A),r.x.A])),sups=[...new Set([g.sup,...DB.Sup.map(r=>r.B)])],curs=[...new Set([g.cur,...DB.Settings.cur])],admin=ROLE==='admin';
+ const inp=(c,v,w=90)=>`<td><input data-c="${c}" value="${esc(v??'')}" style="width:${w}px;border:1px solid var(--ln)"></td>`;
+ const newRow=()=>`<tr><td><input data-c="C" list="dl-sku" placeholder="SKU (size and pattern)" style="width:300px;border:1px solid var(--ln)"></td>${inp('D','')}${inp('E','')}</tr>`;
+ const m=modal(`<h2 style="margin-top:0">Edit order: ${esc(g.name)}</h2><div class="f"><div><label>Order name</label><input id="en" value="${esc(g.name)}"></div><div><label>Supplier</label><select id="es">${opts(sups,g.sup)}</select></div><div><label>Currency</label><select id="ec">${opts(curs,g.cur)}</select></div></div>
+ <h2>Lines</h2><p class="note">To cancel goods, enter the cancelled quantity and a reason.</p><div class="w" style="max-height:40vh"><table><thead><tr><th>SKU</th><th>Order QTY</th><th>Unit price</th><th>Cancelled QTY</th><th>Reason</th><th>Received</th><th></th></tr></thead><tbody id="el">${g.lines.map((r,i)=>`<tr data-i="${i}"><td>${esc(r.C)}</td>${inp('D',r.D)}${inp('E',r.E)}${inp('J',r.J)}${inp('K',r.K,180)}<td class="n">${fmt(r.x.G)}</td><td><button data-cancel="${i}">Cancel rest</button></td></tr>`).join('')}</tbody></table></div>
+ <h2>Add new sizes</h2><table><thead><tr><th>SKU</th><th>Order QTY</th><th>Unit price</th></tr></thead><tbody id="nw">${newRow()}</tbody></table><div class="bar"><button id="more">+ Another size</button></div><p class="neg" id="ee"></p><div class="bar"><button class="pri" id="ok">${admin?'Confirm and save':'Send to admin for approval'}</button><button id="no2">Close without saving</button></div>`);
+ m.querySelector('#no2').onclick=m.close;$('#more').onclick=()=>$('#nw').insertAdjacentHTML('beforeend',newRow());
+ $('#el').onclick=e=>{const b=e.target.closest('[data-cancel]');if(!b)return;const r=g.lines[+b.dataset.cancel],tr=b.closest('tr'),f=c=>tr.querySelector(`[data-c="${c}"]`);f('J').value=Math.max(0,N(f('D').value)-N(r.x.G)-N(r.H));f('K').focus()};
+ m.querySelector('#ok').onclick=async function(){const fail=t=>{$('#ee').textContent=t},nm=$('#en').value.trim(),head={A:nm===String(g.name).trim()?g.name:nm,B:$('#es').value,F:$('#ec').value},orig={A:g.name,B:g.sup,F:g.cur},updates=[],adds=[],have=new Set(g.lines.map(r=>lc(r.C)));
+  if(!nm||(lc(nm)!==lc(g.name)&&DB.Orders.some(r=>lc(r.A)===lc(nm))))return fail('Enter an order name that no other order uses.');
+  for(const tr of $('#el').rows){const r=g.lines[+tr.dataset.i],o={},n={},set=(k,v)=>{if(String(v??'')!==String(r[k]??'')){o[k]=r[k]??null;n[k]=v===''?null:v}};for(const k in head)if(String(head[k]??'')!==String(orig[k]??''))set(k,head[k]);
+   for(const i of tr.querySelectorAll('input')){const k=i.dataset.c,t=i.value.trim();if(t===String(r[k]??'').trim())continue;if(k!=='K'&&t!==''&&!(+t>=0))return fail(r.C+': '+NAMES[k]+' must be a number, 0 or more.');if((k==='D'||k==='E')&&t==='')return fail(r.C+': '+NAMES[k]+' cannot be empty.');set(k,k==='K'||t===''?t:+t)}
+   if(N('J'in n?n.J:r.J)>N(n.D??r.D))return fail(r.C+': cancelled quantity is more than ordered.');if(Object.keys(n).length)updates.push({id:String(r.id),sku:r.C,old:o,new:n})}
+  for(const tr of $('#nw').rows){const[c,d,e]=[...tr.querySelectorAll('input')].map(i=>i.value.trim());if(!c&&!d&&!e)continue;const sku=sk.get(lc(c));if(!sku)return fail('“'+c+'” is not in SKU_DB.');if(have.has(lc(sku)))return fail(sku+' is already in this order.');if(!/^[1-9]\d*$/.test(d)||e===''||!(+e>=0))return fail(sku+': enter a whole quantity and a price.');have.add(lc(sku));adds.push({...head,C:sku,D:+d,E:+e})}
+  if(!updates.length&&!adds.length)return fail('Nothing was changed.');this.disabled=true;
+  const req=await sb.from('sc_requests').insert({order_name:g.name,requested_by:ME,changes:{updates,adds}}).select('id').single();if(req.error){this.disabled=false;return fail('Not saved: '+req.error.message+' (has order_approval.sql been run?)')}
+  if(admin){const{error}=await sb.rpc('sc_decide',{p_id:req.data.id,p_approve:true});if(error){this.disabled=false;return fail('Not saved: '+error.message)}await reloadData();m.close();toast('Order updated')}else{m.close();toast('Sent to admin for approval')}badge()}}
+const reloadData=async()=>{ready(await fetchAll());keep();calc();lists();route()};
+const apBtn=document.createElement('button');apBtn.hidden=true;$('#bx').before(apBtn);
+async function badge(){if(!ME||!ROLE||!sb)return;const{data}=await sb.from('sc_requests').select('*').order('id',{ascending:false}).limit(50);if(!data)return;const n=data.filter(r=>r.status==='pending').length,mine=data.filter(r=>r.requested_by===ME).length;apBtn.hidden=!(ROLE==='admin'?n:mine);apBtn.textContent=ROLE==='admin'?'Approvals ('+n+')':'My requests';apBtn.className=ROLE==='admin'&&n?'pri':'';apBtn.data=data}
+apBtn.onclick=async()=>{await badge();const admin=ROLE==='admin',L=(apBtn.data||[]).filter(r=>admin?r.status==='pending':r.requested_by===ME);
+ const m=modal(`<div class="bar"><h2 style="margin:0;flex:1">${admin?'Waiting for approval':'My order change requests'}</h2><button id="no2">Close</button></div>${L.map(r=>`<h2>${esc(r.order_name)} <span class="note">${esc(r.requested_by)} · ${esc(new Date(r.ts).toLocaleString())} · ${esc(r.status)}</span></h2>${tbl(['SKU','Field','From','To'],chgRows(r.changes))}${admin?`<div class="bar"><button class="pri" data-y="${r.id}">Approve</button><button data-n="${r.id}">Reject</button></div>`:''}`).join('')||'<p class="note">Nothing waiting.</p>'}<p class="neg" id="ee"></p>`);
+ m.querySelector('#no2').onclick=m.close;m.onclick=async e=>{const b=e.target.closest('[data-y],[data-n]');if(!b)return;b.disabled=true;const ok=!!b.dataset.y,{error}=await sb.rpc('sc_decide',{p_id:+(b.dataset.y||b.dataset.n),p_approve:ok});if(error){b.disabled=false;$('#ee').textContent=error.message;return}if(ok)await reloadData();await badge();m.close();toast(ok?'Approved and updated':'Rejected')}};
+setTimeout(badge,3000);setInterval(badge,60000);
+/* admin: cancel a user's change */
+const _hist=history;history=async el=>{await _hist(el);if(ROLE!=='admin')return;const box=document.createElement('div');el.prepend(box);
+ const draw=async()=>{const{data,error}=await sb.from('sc_audit').select('*').order('id',{ascending:false}).limit(200);if(error){box.innerHTML='<p class="neg">Run upgrade.sql in Supabase to turn on cancelling changes.</p>';return}
+  const what=a=>{if(a.action!=='UPDATE')return a.action==='INSERT'?'added a row':'deleted a row';const o=a.old_data||{},n=a.new_data||{};return[...new Set([...Object.keys(o),...Object.keys(n)])].filter(k=>JSON.stringify(o[k])!==JSON.stringify(n[k])).map(k=>`${COLS[a.sheet]?.find(c=>c.k===k)?.h||k}: ${o[k]??'empty'} → ${n[k]??'empty'}`).join('; ')};
+  box.innerHTML=`<h2>User activity (latest 200)</h2><div class="w" style="max-height:45vh"><table><tbody>${data.map(a=>{const d=a.new_data||a.old_data||{};return`<tr><td>${esc(new Date(a.ts).toLocaleString())}</td><td>${esc(a.user_email)}</td><td>${esc(TITLE[a.sheet]||a.sheet)}: ${esc(d[KEYS[a.sheet]?.[0]]??'')}</td><td>${esc(what(a))}</td><td>${a.reverted_by?'cancelled':`<button data-rv="${a.id}">Cancel change</button>`}</td></tr>`}).join('')}</tbody></table></div>`};
+ box.onclick=async e=>{const b=e.target.closest('[data-rv]');if(!b)return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Click again to confirm';return}const{error}=await sb.rpc('sc_revert',{p_id:+b.dataset.rv});toast(error?'⚠ '+error.message:'Change cancelled');draw()};draw()};
+/* export into the original workbook, keeping its formatting */
+const colNo=s=>[...s].reduce((a,c)=>a*26+c.charCodeAt(0)-64,0);
+function fillSheet(xml,cols,data){const seen=new Set();let tpl='';
+ const make=(r,attr,inner)=>{const cells=new Map();for(const m of(inner||'').matchAll(/<c r="([A-Z]+)\d+"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g))cells.set(m[1],[m[2],m[3]||'']);
+  if(r>1){const rec=data[r-2];for(const c of cols){const[a,b]=cells.get(c.k)||['',''];if(b.includes('<f'))continue;const v=rec?val(c,rec):'';if(c.c&&!rec)continue;if(v===''&&!b)continue;const s=(a.match(/ s="\d+"/)||[''])[0];
+    let x;if(v==='')x=[s,''];else if(c.t==='d'&&/^\d{4}-\d\d-\d\d/.test(v))x=[s,`<v>${days(v.slice(0,10),'1899-12-30')}</v>`];else if(typeof v==='number')x=[s,`<v>${v}</v>`];else x=[s+' t="inlineStr"',`<is><t xml:space="preserve">${esc(v).replace(/&#39;/g,"'").replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'')}</t></is>`];cells.set(c.k,x)}}
+  return`<row r="${r}"${attr}>${[...cells].sort((p,q)=>colNo(p[0])-colNo(q[0])).map(([k,[a,b]])=>b?`<c r="${k}${r}"${a}>${b}</c>`:`<c r="${k}${r}"${a}/>`).join('')}</row>`};
+ let out=xml.replace(/<row r="(\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g,(m,r,attr,inner)=>{seen.add(+r);return make(+r,attr.replace(/ spans="[^"]*"/,''),inner)});
+ const last=Math.max(...seen);for(let r=last+1;r<=data.length+1;r++)tpl+=make(r,'','');return out.replace('</sheetData>',tpl+'</sheetData>')}
+async function exportOriginal(){msg('preparing Excel…');const{data,error}=await sb.storage.from('template').download('template.xlsx');if(error)return msg('⚠ Upload template.xlsx to the Supabase "template" bucket first');
+ const z=await JSZip.loadAsync(data),txt=p=>z.file(p).async('string'),wb=await txt('xl/workbook.xml'),rel=await txt('xl/_rels/workbook.xml.rels');
+ for(const n of['Report','Orders','Receiving','Loading','Containers','Payments','SKU_DB','NII']){const id=wb.match(new RegExp(`<sheet [^>]*name="${TITLE[n]==='Not in Invoice'?'Not in Invoice':n}"[^>]*r:id="(\\w+)"`))?.[1],tag=rel.match(new RegExp(`<Relationship [^>]*Id="${id}"[^>]*>`))?.[0],t=tag?.match(/Target="\/?(?:xl\/)?([^"]+)"/)?.[1];if(!t)continue;z.file('xl/'+t,fillSheet(await txt('xl/'+t),COLS[n],DB[n]))}
+ z.file('xl/workbook.xml',wb.replace(/<calcPr/,'<calcPr fullCalcOnLoad="1"'));await out('NEW_IMPORT_REPORT.xlsx',await z.generateAsync({type:'uint8array',compression:'DEFLATE'}));msg('saved Excel')}
+$('#bx').onclick=()=>exportOriginal().catch(e=>msg('⚠ export failed: '+e.message));
+/* drag to resize columns in all other tables */
+const TW=LS('scm-tw')||{};
+function sizable(){for(const t of document.querySelectorAll('table:not([data-rz])')){if(t.closest('.gw'))continue;const hs=[...(t.querySelector('tr')?.cells||[])];if(!hs.length||!t.offsetWidth)continue;t.dataset.rz=1;const key=hs.map(h=>h.textContent).join('|')||'cols'+hs.length;
+ const fix=w=>{hs.forEach((h,i)=>{h.style.width=w[i]+'px'});t.style.tableLayout='fixed';t.style.width=w.reduce((a,b)=>a+b,0)+'px';t.classList.add('fx')};if(TW[key]?.length===hs.length)fix(TW[key]);
+ hs.forEach((h,i)=>{const g=document.createElement('i');g.className='rz';if(h.tagName!=='TH')h.style.position='relative';h.append(g);g.onclick=e=>e.stopPropagation();g.onpointerdown=e=>{e.preventDefault();e.stopPropagation();const w=hs.map(c=>c.offsetWidth),x=e.clientX,start=w[i];g.setPointerCapture(e.pointerId);g.onpointermove=m=>{w[i]=Math.max(40,start+m.clientX-x);fix(w)};g.onpointerup=()=>{g.onpointermove=null;TW[key]=w;LS('scm-tw',TW)}}})}}
+let szt;new MutationObserver(()=>{clearTimeout(szt);szt=setTimeout(sizable,150)}).observe(document.body,{childList:true,subtree:true});addEventListener('toggle',sizable,true);
+/* supplier statistics on the dashboard */
+const _dash=dashboard;dashboard=el=>{_dash(el);const D=DB.Dash,names=[...new Set([...DB.Sup.map(r=>r.B),...DB.Orders.map(r=>r.B)].filter(Boolean))].sort((a,b)=>String(a).localeCompare(b));
+ if(!names.includes(D.sup))D.sup=DB.Orders.at(-1)?.B||names[0]||'';
+ const s=lc(D.sup),O=DB.Orders.filter(r=>lc(r.B)===s),sum=(a,f)=>a.reduce((t,r)=>t+N(f(r)),0),L=DB.Loading.filter(r=>lc(r.x.R)===s),at=q=>sum(L.filter(r=>r.x.Q===q),r=>r.F),bl=bal(D.sup);
+ const money=f=>{const g={};for(const r of O){const c=String(r.F||'').trim();g[c]=(g[c]||0)+Math.max(0,N(f(r)))}return Object.entries(g).filter(e=>e[1]).map(([c,v])=>fmt(Math.round(v))+' '+c).join(' · ')||'0'};
+ const q=sum(O,r=>r.D),got=sum(O,r=>r.x.G),bo=sum(O,r=>Math.max(0,N(r.x.I))),G=groups().filter(g=>lc(g.sup)===s),open=G.filter(g=>g.st!=='Complete');
+ const card=(t,v,n='')=>`<div class="k"><span>${t}</span><b class="${String(v).length>9?'s':''}">${esc(v)}</b><em>${esc(n)}</em></div>`,pair=(a,b)=>`${fmt(Math.round(a))} USD · ${fmt(Math.round(b))} RMB`;
+ const sku=new Map();for(const r of O)if(N(r.x.I)>0)sku.set(r.C,(sku.get(r.C)||0)+N(r.x.I));
+ const box=document.createElement('section');box.innerHTML=`<div class="bar"><h2 style="margin:0;border:0">Supplier overview</h2><select id="dsup">${opts(names,D.sup)}</select></div>
+ <div class="kp">${card('Orders',fmt(G.length),open.length+' still open')}${card('Ordered units',fmt(q),money(r=>r.x.Q))}${card('Received units',fmt(got),(q?Math.round(got/q*100):0)+'% of ordered')}${card('Backorder units',fmt(bo),money(r=>r.x.S))}${card('Cancelled units',fmt(sum(O,r=>r.J)))}
+ ${card('Loaded, not departed',fmt(at('Loaded')))}${card('En route',fmt(at('Enroute')))}${card('In customs',fmt(at('In Custom')))}${card('Arrived',fmt(at('In Kokand')))}
+ ${card('Taken amount',pair(bl.usd[0],bl.rmb[0]))}${card('Paid amount',pair(bl.usd[1],bl.rmb[1]))}${card('Balance (paid − taken)',pair(bl.usd[1]-bl.usd[0],bl.rmb[1]-bl.rmb[0]),'as on the Balance page')}</div>
+ <div class="g2"><div><h2>Open orders</h2>${tbl(['Order','Ordered','Received','Backorder','Status'],open.sort((a,b)=>b.u-a.u).slice(0,15).map(g=>[g.name,g.qty,g.rec,g.bo,g.st]))}</div><div><h2>Largest backorders by SKU</h2>${tbl(['SKU','Units'],[...sku].sort((a,b)=>b[1]-a[1]).slice(0,15))}</div></div>`;
+ el.append(box);box.querySelector('#dsup').onchange=e=>{D.sup=e.target.value;save();const y=scrollY;dashboard(el);scrollTo(0,y)}};
+/* themes + undo button */
+{const s=document.createElement('select');s.style.width='auto';s.title='Theme';s.innerHTML=[['','Classic'],['midnight','Midnight'],['ocean','Ocean'],['sunset','Sunset']].map(([v,t])=>`<option value="${v}">${t} theme</option>`).join('');s.value=LS('scm-th')||'';const set=()=>{document.documentElement.dataset.th=s.value;LS('scm-th',s.value)};s.onchange=set;set();
+ const u=document.createElement('button');u.textContent='↶ Undo';u.title='Ctrl+Z';u.onclick=undo;$('#bx').before(s,u)}
+(async()=>{document.body.insertAdjacentHTML('beforeend','<div id="dls" hidden></div>');
+ if(!CFG.url.startsWith('https://')){loginUI('Setup needed: edit the file config.js next to this page and paste your Supabase project URL and anon key into it, then reload.',2);return}
+ sb=supabase.createClient(CFG.url,CFG.key);const{data:{session}}=await sb.auth.getSession();if(!session)return loginUI();
+ ME=session.user.email.toLowerCase();const rr=await sb.rpc('my_role');ROLE=rr.data;if(!ROLE){const m=await sb.from('sc_members').select('role').eq('email',ME).maybeSingle();ROLE=m.data?.role;if(!ROLE)return loginUI('Signed in as '+ME+', but no access was found. '+(rr.error?'Database message: '+rr.error.message:(m.error?'Database message: '+m.error.message:'Your email is not in the members table.')),1)}
+ CAN=ROLE!=='viewer';msg('loading…');try{await loadAll()}catch(e){return msg('⚠ '+e.message)}
+ if(ROLE!=='admin')$('#bi').hidden=true;
+ if(!DB.Orders.length){$('#v').innerHTML=ROLE==='admin'?'<h2>Empty database</h2><p>Load the original workbook data once (about 14,000 rows). Do this only once.</p><button id="sd" class="pri">Load original workbook data</button>':'<h2>No data yet</h2><p>Ask an admin to load the data.</p>';if($('#sd'))$('#sd').onclick=seedAll;return}
+ calc();$('#sub').textContent=DB.Settings.params.name+' · '+ME+' ('+ROLE+')';lists();addEventListener('hashchange',route);live();route();msg('connected · '+ROLE)})();
+</script></body></html>
